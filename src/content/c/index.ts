@@ -1217,6 +1217,317 @@ int main() {
 }`,
         },
       },
+      {
+        id: "contains-duplicate",
+        title: { "zh-TW": "#217 存在重複元素", en: "#217 Contains Duplicate" },
+        content: {
+          "zh-TW": `## LeetCode #217 — Contains Duplicate（存在重複元素）
+
+給定整數陣列，若任一元素出現至少兩次回傳 1，否則 0。
+
+**C 語言無內建雜湊表，常用兩種方法：**
+
+1. **排序後比較相鄰元素** — O(n log n)，O(1) 空間：
+\`\`\`c
+qsort(tmp, n, sizeof(int), cmp);
+for (int i = 1; i < n; i++)
+    if (tmp[i] == tmp[i-1]) return 1;
+\`\`\`
+
+2. **暴力雙重迴圈** — O(n²)，O(1) 空間（小陣列可用）`,
+          en: `## LeetCode #217 — Contains Duplicate
+
+Return 1 if any element appears at least twice, 0 otherwise.
+
+**C has no built-in hash table. Two common approaches:**
+
+1. **Sort then compare adjacent** — O(n log n), O(1) space:
+\`\`\`c
+qsort(tmp, n, sizeof(int), cmp);
+for (int i = 1; i < n; i++)
+    if (tmp[i] == tmp[i-1]) return 1;
+\`\`\`
+
+2. **Brute force nested loops** — O(n²), O(1) space (fine for small arrays)`,
+        },
+        defaultCode: `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int cmp(const void* a, const void* b) {
+    return *(int*)a - *(int*)b;
+}
+
+int containsDuplicate(int* nums, int n) {
+    int* tmp = (int*)malloc(n * sizeof(int));
+    memcpy(tmp, nums, n * sizeof(int));
+    qsort(tmp, n, sizeof(int), cmp);
+    int found = 0;
+    for (int i = 1; i < n; i++) {
+        if (tmp[i] == tmp[i-1]) { found = 1; break; }
+    }
+    free(tmp);
+    return found;
+}
+
+int main() {
+    int a[] = {1, 2, 3, 1};
+    int b[] = {1, 2, 3, 4};
+    printf("%d\\n", containsDuplicate(a, 4)); // 1
+    printf("%d\\n", containsDuplicate(b, 4)); // 0
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "改用暴力雙重迴圈實作（不複製陣列，不排序），時間 O(n²)、空間 O(1)。驗證結果相同。",
+            en: "Rewrite using a brute-force nested loop (no copy, no sort), O(n²) time, O(1) space. Verify same results.",
+          },
+          hint: {
+            "zh-TW": "外層 i 從 0，內層 j 從 i+1，若 nums[i]==nums[j] 回傳 1",
+            en: "Outer loop i from 0, inner j from i+1, return 1 if nums[i]==nums[j]",
+          },
+          answer: `#include <stdio.h>
+int containsDuplicate(int* nums, int n) {
+    for (int i = 0; i < n; i++)
+        for (int j = i+1; j < n; j++)
+            if (nums[i] == nums[j]) return 1;
+    return 0;
+}
+int main() {
+    int a[]={1,2,3,1}, b[]={1,2,3,4};
+    printf("%d\\n", containsDuplicate(a,4)); // 1
+    printf("%d\\n", containsDuplicate(b,4)); // 0
+}`,
+        },
+      },
+      {
+        id: "move-zeroes",
+        title: { "zh-TW": "#283 移動零", en: "#283 Move Zeroes" },
+        content: {
+          "zh-TW": `## LeetCode #283 — Move Zeroes（移動零）
+
+原地將所有 \`0\` 移到陣列末尾，保持非零元素相對順序。
+
+**雙指針法 — O(n) 時間、O(1) 空間：**
+
+\`\`\`c
+int pos = 0;
+for (int i = 0; i < n; i++)
+    if (nums[i] != 0) nums[pos++] = nums[i];
+while (pos < n) nums[pos++] = 0;
+\`\`\``,
+          en: `## LeetCode #283 — Move Zeroes
+
+Move all \`0\`s to the end in-place while maintaining relative order.
+
+**Two-pointer — O(n) time, O(1) space:**
+
+\`\`\`c
+int pos = 0;
+for (int i = 0; i < n; i++)
+    if (nums[i] != 0) nums[pos++] = nums[i];
+while (pos < n) nums[pos++] = 0;
+\`\`\``,
+        },
+        defaultCode: `#include <stdio.h>
+
+void moveZeroes(int* nums, int n) {
+    int pos = 0;
+    for (int i = 0; i < n; i++)
+        if (nums[i] != 0) nums[pos++] = nums[i];
+    while (pos < n) nums[pos++] = 0;
+}
+
+int main() {
+    int a[] = {0, 1, 0, 3, 12};
+    moveZeroes(a, 5);
+    for (int i = 0; i < 5; i++) printf("%d ", a[i]); // 1 3 12 0 0
+    printf("\\n");
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "改用「交換」版本（不另填 0）：遇到非零元素時，與 pos 位置元素交換，pos 再遞增。",
+            en: "Rewrite using the swap approach (no zero-fill at end): when a non-zero is found, swap with nums[pos] and increment pos.",
+          },
+          hint: {
+            "zh-TW": "int tmp = nums[i]; nums[i] = nums[pos]; nums[pos] = tmp; pos++;",
+            en: "int tmp = nums[i]; nums[i] = nums[pos]; nums[pos] = tmp; pos++;",
+          },
+          answer: `#include <stdio.h>
+void moveZeroes(int* nums, int n) {
+    int pos = 0;
+    for (int i = 0; i < n; i++) {
+        if (nums[i] != 0) {
+            int tmp = nums[i];
+            nums[i] = nums[pos];
+            nums[pos++] = tmp;
+        }
+    }
+}
+int main() {
+    int a[] = {0,1,0,3,12};
+    moveZeroes(a, 5);
+    for (int i = 0; i < 5; i++) printf("%d ", a[i]);
+    printf("\\n"); // 1 3 12 0 0
+}`,
+        },
+      },
+      {
+        id: "majority-element",
+        title: { "zh-TW": "#169 多數元素", en: "#169 Majority Element" },
+        content: {
+          "zh-TW": `## LeetCode #169 — Majority Element（多數元素）
+
+找出出現次數超過 \`⌊n/2⌋\` 的元素（保證存在）。
+
+**Boyer-Moore 投票演算法 — O(n) 時間、O(1) 空間：**
+
+\`\`\`c
+int count = 0, candidate = 0;
+for (int i = 0; i < n; i++) {
+    if (count == 0) candidate = nums[i];
+    count += (nums[i] == candidate) ? 1 : -1;
+}
+return candidate;
+\`\`\`
+
+直覺：少數派的票永遠被多數派抵消，最後剩下的就是多數元素。`,
+          en: `## LeetCode #169 — Majority Element
+
+Find the element appearing more than \`⌊n/2⌋\` times.
+
+**Boyer-Moore Voting Algorithm — O(n) time, O(1) space:**
+
+\`\`\`c
+int count = 0, candidate = 0;
+for (int i = 0; i < n; i++) {
+    if (count == 0) candidate = nums[i];
+    count += (nums[i] == candidate) ? 1 : -1;
+}
+return candidate;
+\`\`\`
+
+Intuition: minority votes always get cancelled by the majority's votes.`,
+        },
+        defaultCode: `#include <stdio.h>
+
+int majorityElement(int* nums, int n) {
+    int count = 0, candidate = 0;
+    for (int i = 0; i < n; i++) {
+        if (count == 0) candidate = nums[i];
+        count += (nums[i] == candidate) ? 1 : -1;
+    }
+    return candidate;
+}
+
+int main() {
+    int a[] = {3, 2, 3};
+    int b[] = {2, 2, 1, 1, 1, 2, 2};
+    printf("%d\\n", majorityElement(a, 3)); // 3
+    printf("%d\\n", majorityElement(b, 7)); // 2
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "用排序法重寫：先用 qsort 排序，中間位置 nums[n/2] 必定是多數元素（為什麼？）。",
+            en: "Rewrite using sort: after qsort, the middle element nums[n/2] is always the majority (why?).",
+          },
+          hint: {
+            "zh-TW": "排序後多數元素必然佔據中間位置，直接回傳 nums[n/2]",
+            en: "After sorting, the majority element always occupies the middle. Simply return nums[n/2].",
+          },
+          answer: `#include <stdio.h>
+#include <stdlib.h>
+int cmp(const void* a, const void* b) { return *(int*)a - *(int*)b; }
+int majorityElement(int* nums, int n) {
+    qsort(nums, n, sizeof(int), cmp);
+    return nums[n/2];
+}
+int main() {
+    int a[] = {3,2,3};
+    int b[] = {2,2,1,1,1,2,2};
+    printf("%d\\n", majorityElement(a,3)); // 3
+    printf("%d\\n", majorityElement(b,7)); // 2
+}`,
+        },
+      },
+      {
+        id: "single-number",
+        title: { "zh-TW": "#136 只出現一次的數字", en: "#136 Single Number" },
+        content: {
+          "zh-TW": `## LeetCode #136 — Single Number（只出現一次的數字）
+
+除了一個元素之外，其餘每個元素都出現兩次，找出那個元素。
+
+**XOR — O(n) 時間、O(1) 空間：**
+
+\`\`\`c
+int res = 0;
+for (int i = 0; i < n; i++) res ^= nums[i];
+return res;
+\`\`\`
+
+C 語言的位元運算效率極高，\`^\` 是 XOR（互斥或）：
+- \`a ^ a = 0\`（相同的數 XOR 結果為 0）
+- \`a ^ 0 = a\`（任何數 XOR 0 仍為自身）`,
+          en: `## LeetCode #136 — Single Number
+
+Every element appears twice except one. Find it.
+
+**XOR — O(n) time, O(1) space:**
+
+\`\`\`c
+int res = 0;
+for (int i = 0; i < n; i++) res ^= nums[i];
+return res;
+\`\`\`
+
+C bitwise ops are extremely fast. \`^\` is XOR:
+- \`a ^ a = 0\` (same number XORed = 0)
+- \`a ^ 0 = a\` (any number XOR 0 = itself)`,
+        },
+        defaultCode: `#include <stdio.h>
+
+int singleNumber(int* nums, int n) {
+    int res = 0;
+    for (int i = 0; i < n; i++) res ^= nums[i];
+    return res;
+}
+
+int main() {
+    int a[] = {2, 2, 1};
+    int b[] = {4, 1, 2, 1, 2};
+    int c[] = {1};
+    printf("%d\\n", singleNumber(a, 3)); // 1
+    printf("%d\\n", singleNumber(b, 5)); // 4
+    printf("%d\\n", singleNumber(c, 1)); // 1
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "用數學方法驗證：2 * sum(不重複元素) - sum(所有元素) = 答案。用排序去重後實作這個計算，確認結果與 XOR 版本相同。",
+            en: "Verify mathematically: 2 * sum(unique elements) - sum(all elements) = answer. Implement this after sort+dedup, and confirm the result matches the XOR version.",
+          },
+          hint: {
+            "zh-TW": "排序後逐一累計不重複元素的總和（跳過相鄰相同的），再套公式",
+            en: "After sorting, sum unique elements (skip adjacent duplicates), then apply the formula",
+          },
+          answer: `#include <stdio.h>
+#include <stdlib.h>
+int cmp(const void* a, const void* b) { return *(int*)a - *(int*)b; }
+int singleNumber(int* nums, int n) {
+    int res = 0;
+    for (int i = 0; i < n; i++) res ^= nums[i];
+    return res;
+}
+int main() {
+    int a[]={2,2,1}, b[]={4,1,2,1,2};
+    printf("%d\\n", singleNumber(a,3)); // 1
+    printf("%d\\n", singleNumber(b,5)); // 4
+}`,
+        },
+      },
     ],
   },
   {

@@ -762,6 +762,352 @@ cat("名字長度:", nchar(names), "\\n")`,
       },
     ],
   },
+  {
+    id: "leetcode",
+    title: { "zh-TW": "LeetCode 演算法練習", en: "LeetCode Algorithm Exercises" },
+    lessons: [
+      {
+        id: "two-sum",
+        title: { "zh-TW": "#1 兩數之和", en: "#1 Two Sum" },
+        content: {
+          "zh-TW": `## LeetCode #1 — Two Sum（兩數之和）
+
+給定整數陣列 \`nums\` 和目標值 \`target\`，回傳兩個數字的索引，使其相加等於 target。
+
+**R 解法：使用具名 list 模擬雜湊表**
+
+\`\`\`r
+seen <- list()
+seen[["7"]] <- 1   # 儲存值與索引
+\`\`\`
+
+R 的 list 可用字元鍵存取，達到 O(1) 查找效果。`,
+          en: `## LeetCode #1 — Two Sum
+
+Given an integer array \`nums\` and a \`target\`, return the indices of the two numbers that add up to target.
+
+**R approach: use a named list as a hash map**
+
+\`\`\`r
+seen <- list()
+seen[["7"]] <- 1   # store value -> index
+\`\`\`
+
+R's named list provides O(1) lookup by character key.`,
+        },
+        defaultCode: `twoSum <- function(nums, target) {
+  seen <- list()
+  for (i in seq_along(nums)) {
+    complement <- target - nums[i]
+    key <- as.character(complement)
+    if (!is.null(seen[[key]])) {
+      return(c(seen[[key]] - 1L, i - 1L))  # 0-indexed
+    }
+    seen[[as.character(nums[i])]] <- i
+  }
+  NULL
+}
+
+cat("twoSum([2,7,11,15], 9):", twoSum(c(2,7,11,15), 9), "\\n")  # 0 1
+cat("twoSum([3,2,4], 6):",    twoSum(c(3,2,4), 6), "\\n")       # 1 2`,
+        exercise: {
+          question: {
+            "zh-TW": "修改 twoSum，使其回傳 1-indexed 結果（R 慣例），並驗證 twoSum(c(1,5,3,7), 8) 應回傳 c(2,4)。",
+            en: "Modify twoSum to return 1-indexed results (R convention), then verify twoSum(c(1,5,3,7), 8) returns c(2,4).",
+          },
+          hint: {
+            "zh-TW": "把 - 1L 移除，直接回傳 c(seen[[key]], i)",
+            en: "Remove the - 1L, return c(seen[[key]], i) directly",
+          },
+          answer: `twoSum <- function(nums, target) {
+  seen <- list()
+  for (i in seq_along(nums)) {
+    complement <- target - nums[i]
+    key <- as.character(complement)
+    if (!is.null(seen[[key]])) {
+      return(c(seen[[key]], i))
+    }
+    seen[[as.character(nums[i])]] <- i
+  }
+  NULL
+}
+cat(twoSum(c(1,5,3,7), 8), "\\n")  # 2 4`,
+        },
+      },
+      {
+        id: "max-subarray",
+        title: { "zh-TW": "#53 最大子陣列", en: "#53 Maximum Subarray" },
+        content: {
+          "zh-TW": `## LeetCode #53 — Maximum Subarray（最大子陣列）
+
+找出連續子陣列的最大總和（Kadane's Algorithm）。
+
+**R 的向量化寫法：**
+
+\`\`\`r
+max(nums[i], current + nums[i])
+\`\`\`
+
+R 內建 \`max()\` 可直接比較兩個純量，無需自訂函式。`,
+          en: `## LeetCode #53 — Maximum Subarray
+
+Find the contiguous subarray with the largest sum (Kadane's Algorithm).
+
+**R vectorized comparison:**
+
+\`\`\`r
+max(nums[i], current + nums[i])
+\`\`\`
+
+R's built-in \`max()\` compares two scalars directly.`,
+        },
+        defaultCode: `maxSubArray <- function(nums) {
+  current <- nums[1]
+  best    <- nums[1]
+  for (i in seq_along(nums)[-1]) {
+    current <- max(nums[i], current + nums[i])
+    best    <- max(best, current)
+  }
+  best
+}
+
+cat("[-2,1,-3,4,-1,2,1,-5,4] →", maxSubArray(c(-2,1,-3,4,-1,2,1,-5,4)), "\\n") # 6
+cat("[1] →",                       maxSubArray(c(1)), "\\n")                     # 1
+cat("[-1,-2,-3] →",                maxSubArray(c(-1,-2,-3)), "\\n")              # -1`,
+        exercise: {
+          question: {
+            "zh-TW": "修改函式，同時回傳最大子陣列的起始與結束索引（1-indexed），以及最大和。測試輸入 c(-2,1,-3,4,-1,2,1,-5,4)，應得 start=4, end=7, sum=6。",
+            en: "Modify the function to also return the start and end indices (1-indexed) of the max subarray. For c(-2,1,-3,4,-1,2,1,-5,4), expect start=4, end=7, sum=6.",
+          },
+          hint: {
+            "zh-TW": "追蹤 tempStart（目前起點），更新 best 時同步更新 start/end",
+            en: "Track tempStart (current start); when updating best, also update start/end",
+          },
+          answer: `maxSubArrayDetail <- function(nums) {
+  current <- nums[1]; best <- nums[1]
+  tempStart <- 1; start <- 1; end <- 1
+  for (i in seq_along(nums)[-1]) {
+    if (nums[i] > current + nums[i]) {
+      current <- nums[i]; tempStart <- i
+    } else {
+      current <- current + nums[i]
+    }
+    if (current > best) {
+      best <- current; start <- tempStart; end <- i
+    }
+  }
+  list(sum = best, start = start, end = end)
+}
+res <- maxSubArrayDetail(c(-2,1,-3,4,-1,2,1,-5,4))
+cat("sum:", res$sum, "start:", res$start, "end:", res$end, "\\n")`,
+        },
+      },
+      {
+        id: "climbing-stairs",
+        title: { "zh-TW": "#70 爬樓梯", en: "#70 Climbing Stairs" },
+        content: {
+          "zh-TW": `## LeetCode #70 — Climbing Stairs（爬樓梯）
+
+每次可走 1 或 2 階，爬到第 n 階共有幾種方法？答案即 Fibonacci 數列。
+
+**R 特色：可用向量一次計算所有 n 的答案**
+
+\`\`\`r
+dp <- c(1, 2)
+for (i in 3:n) dp[i] <- dp[i-1] + dp[i-2]
+\`\`\``,
+          en: `## LeetCode #70 — Climbing Stairs
+
+You can climb 1 or 2 steps at a time — how many ways to reach the nth step? The answer is Fibonacci.
+
+**R feature: compute all values up to n in one vector**
+
+\`\`\`r
+dp <- c(1, 2)
+for (i in 3:n) dp[i] <- dp[i-1] + dp[i-2]
+\`\`\``,
+        },
+        defaultCode: `climbStairs <- function(n) {
+  if (n <= 2) return(n)
+  a <- 1L; b <- 2L
+  for (i in 3:n) {
+    temp <- a + b
+    a <- b
+    b <- temp
+  }
+  b
+}
+
+for (n in 1:10) {
+  cat(sprintf("climbStairs(%2d) = %d\\n", n, climbStairs(n)))
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "用遞迴加記憶化（memoization）重寫 climbStairs。建立一個環境或具名向量快取已計算的結果，驗證 climbStairs(30) = 1346269。",
+            en: "Rewrite climbStairs using recursion with memoization. Use a named vector or environment to cache results. Verify climbStairs(30) = 1346269.",
+          },
+          hint: {
+            "zh-TW": "在函式外建立 memo <- c()，在函式內用 memo[n] 快取",
+            en: "Create memo <- c() outside the function, cache with memo[n] inside",
+          },
+          answer: `memo <- integer(0)
+climbStairs <- function(n) {
+  if (n <= 2) return(n)
+  if (!is.na(memo[n])) return(memo[n])
+  result <- climbStairs(n - 1) + climbStairs(n - 2)
+  memo[n] <<- result
+  result
+}
+cat("climbStairs(30) =", climbStairs(30), "\\n")  # 1346269`,
+        },
+      },
+      {
+        id: "valid-parentheses",
+        title: { "zh-TW": "#20 有效的括號", en: "#20 Valid Parentheses" },
+        content: {
+          "zh-TW": `## LeetCode #20 — Valid Parentheses（有效的括號）
+
+判斷括號字串是否合法：每個開括號必須有對應的閉括號，且順序正確。
+
+**R 用向量模擬堆疊（Stack）：**
+
+\`\`\`r
+stack <- c()
+stack <- c(stack, ch)          # push
+stack <- stack[-length(stack)] # pop
+\`\`\``,
+          en: `## LeetCode #20 — Valid Parentheses
+
+Check if a bracket string is valid: every open bracket must have a matching close bracket in correct order.
+
+**R simulates a stack with a vector:**
+
+\`\`\`r
+stack <- c()
+stack <- c(stack, ch)          # push
+stack <- stack[-length(stack)] # pop
+\`\`\``,
+        },
+        defaultCode: `isValid <- function(s) {
+  stack <- c()
+  chars <- strsplit(s, "")[[1]]
+  matching <- list(")" = "(", "]" = "[", "}" = "{")
+  for (ch in chars) {
+    if (ch %in% c("(", "[", "{")) {
+      stack <- c(stack, ch)
+    } else {
+      if (length(stack) == 0 || stack[length(stack)] != matching[[ch]])
+        return(FALSE)
+      stack <- stack[-length(stack)]
+    }
+  }
+  length(stack) == 0
+}
+
+cat("'()[]{}' →", isValid("()[]{}"), "\\n")   # TRUE
+cat("'(]'    →", isValid("(]"),     "\\n")   # FALSE
+cat("'{[]}' →", isValid("{[]}"),   "\\n")   # TRUE
+cat("'([)]' →", isValid("([)]"),   "\\n")   # FALSE`,
+        exercise: {
+          question: {
+            "zh-TW": "擴充函式：當回傳 FALSE 時，同時印出是哪個位置的括號不匹配（1-indexed）。測試 '([)]' 應印出 position 3 mismatch。",
+            en: "Extend the function: when returning FALSE, also print which position has the mismatch (1-indexed). Test '([)]' should print position 3 mismatch.",
+          },
+          hint: {
+            "zh-TW": "在迴圈中用 which(chars == ch)[1] 或直接用迴圈索引 i 追蹤位置",
+            en: "Track the loop index i to know the current position when a mismatch is detected",
+          },
+          answer: `isValid <- function(s) {
+  stack <- c(); chars <- strsplit(s, "")[[1]]
+  matching <- list(")" = "(", "]" = "[", "}" = "{")
+  for (i in seq_along(chars)) {
+    ch <- chars[i]
+    if (ch %in% c("(", "[", "{")) {
+      stack <- c(stack, ch)
+    } else {
+      if (length(stack) == 0 || stack[length(stack)] != matching[[ch]]) {
+        cat("position", i, "mismatch\\n")
+        return(FALSE)
+      }
+      stack <- stack[-length(stack)]
+    }
+  }
+  length(stack) == 0
+}
+isValid("([)]")`,
+        },
+      },
+      {
+        id: "fizzbuzz",
+        title: { "zh-TW": "#412 FizzBuzz", en: "#412 FizzBuzz" },
+        content: {
+          "zh-TW": `## LeetCode #412 — FizzBuzz
+
+輸出 1 到 n，3 的倍數印 "Fizz"，5 的倍數印 "Buzz"，15 的倍數印 "FizzBuzz"，其餘印數字。
+
+**R 向量化寫法（無需迴圈）：**
+
+\`\`\`r
+result <- as.character(1:n)
+result[1:n %% 3 == 0] <- "Fizz"
+result[1:n %% 5 == 0] <- "Buzz"
+result[1:n %% 15 == 0] <- "FizzBuzz"
+\`\`\`
+
+這是 R 慣用的向量化思維，比迴圈更簡潔高效。`,
+          en: `## LeetCode #412 — FizzBuzz
+
+Output 1 to n: multiples of 3 → "Fizz", multiples of 5 → "Buzz", multiples of 15 → "FizzBuzz", others → number.
+
+**R vectorized approach (no loop needed):**
+
+\`\`\`r
+result <- as.character(1:n)
+result[1:n %% 3 == 0] <- "Fizz"
+result[1:n %% 5 == 0] <- "Buzz"
+result[1:n %% 15 == 0] <- "FizzBuzz"
+\`\`\`
+
+This is idiomatic R — vectorized thinking over explicit loops.`,
+        },
+        defaultCode: `fizzBuzz <- function(n) {
+  result <- as.character(1:n)
+  result[1:n %% 3  == 0] <- "Fizz"
+  result[1:n %% 5  == 0] <- "Buzz"
+  result[1:n %% 15 == 0] <- "FizzBuzz"
+  result
+}
+
+cat(fizzBuzz(20), sep = "\\n")`,
+        exercise: {
+          question: {
+            "zh-TW": "用 for 迴圈版本重寫 FizzBuzz（不使用向量化），並比較兩種方式的輸出是否完全一致（hint: 用 all(loop_result == vector_result)）。",
+            en: "Rewrite FizzBuzz using a for loop (no vectorization), then verify both approaches produce identical output using all(loop_result == vector_result).",
+          },
+          hint: {
+            "zh-TW": "先判斷 i %% 15 == 0，再依序判斷 3 和 5",
+            en: "Check i %% 15 == 0 first, then 3 and 5 in order",
+          },
+          answer: `fizzBuzzLoop <- function(n) {
+  result <- character(n)
+  for (i in 1:n) {
+    if      (i %% 15 == 0) result[i] <- "FizzBuzz"
+    else if (i %% 3  == 0) result[i] <- "Fizz"
+    else if (i %% 5  == 0) result[i] <- "Buzz"
+    else                    result[i] <- as.character(i)
+  }
+  result
+}
+fizzBuzzVec <- function(n) {
+  r <- as.character(1:n)
+  r[1:n%%3==0]<-"Fizz"; r[1:n%%5==0]<-"Buzz"; r[1:n%%15==0]<-"FizzBuzz"; r
+}
+n <- 30
+cat("兩種方法結果相同:", all(fizzBuzzLoop(n) == fizzBuzzVec(n)), "\\n")`,
+        },
+      },
+    ],
+  },
 ];
 
 export default chapters;

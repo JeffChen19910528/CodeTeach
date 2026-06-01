@@ -1750,6 +1750,265 @@ print(search_insert(nums, 7))  # 4（插入在末尾）
 print(search_insert(nums, 0))  # 0（插入在開頭）`,
         },
       },
+      {
+        id: "contains-duplicate",
+        title: { "zh-TW": "#217 存在重複元素", en: "#217 Contains Duplicate" },
+        content: {
+          "zh-TW": `## LeetCode #217 — Contains Duplicate（存在重複元素）
+
+給定整數陣列，若任一元素出現至少兩次回傳 \`True\`，否則 \`False\`。
+
+**Python 一行解：**
+
+\`\`\`python
+return len(nums) != len(set(nums))
+\`\`\`
+
+也可早期退出（Early Exit）版：
+
+\`\`\`python
+seen = set()
+for n in nums:
+    if n in seen: return True
+    seen.add(n)
+return False
+\`\`\``,
+          en: `## LeetCode #217 — Contains Duplicate
+
+Return \`True\` if any element appears at least twice, \`False\` if all distinct.
+
+**Python one-liner:**
+
+\`\`\`python
+return len(nums) != len(set(nums))
+\`\`\`
+
+Early-exit version:
+
+\`\`\`python
+seen = set()
+for n in nums:
+    if n in seen: return True
+    seen.add(n)
+return False
+\`\`\``,
+        },
+        defaultCode: `def containsDuplicate(nums):
+    return len(nums) != len(set(nums))
+
+print(containsDuplicate([1, 2, 3, 1]))              # True
+print(containsDuplicate([1, 2, 3, 4]))              # False
+print(containsDuplicate([1,1,1,3,3,4,3,2,4,2]))    # True`,
+        exercise: {
+          question: {
+            "zh-TW": "改用「早期退出（Early Exit）」版本：遍歷時若發現元素已在 set 中立即回傳 True，不需等到遍歷完畢。比較兩種方式在最壞情況下的差異。",
+            en: "Rewrite using the early-exit version: return True immediately when a duplicate is found during iteration. Compare the worst-case difference between both approaches.",
+          },
+          hint: {
+            "zh-TW": "if n in seen: return True，然後 seen.add(n)",
+            en: "if n in seen: return True, then seen.add(n)",
+          },
+          answer: `def containsDuplicate(nums):
+    seen = set()
+    for n in nums:
+        if n in seen:
+            return True
+        seen.add(n)
+    return False
+
+print(containsDuplicate([1,2,3,1]))  # True
+print(containsDuplicate([1,2,3,4]))  # False`,
+        },
+      },
+      {
+        id: "move-zeroes",
+        title: { "zh-TW": "#283 移動零", en: "#283 Move Zeroes" },
+        content: {
+          "zh-TW": `## LeetCode #283 — Move Zeroes（移動零）
+
+原地將所有 \`0\` 移到陣列末尾，保持非零元素相對順序。
+
+**雙指針法：**
+
+\`\`\`python
+pos = 0
+for n in nums:
+    if n != 0:
+        nums[pos] = n
+        pos += 1
+# 剩餘位置填 0
+nums[pos:] = [0] * (len(nums) - pos)
+\`\`\``,
+          en: `## LeetCode #283 — Move Zeroes
+
+Move all \`0\`s to the end in-place, maintaining relative order of non-zeros.
+
+**Two-pointer approach:**
+
+\`\`\`python
+pos = 0
+for n in nums:
+    if n != 0:
+        nums[pos] = n
+        pos += 1
+nums[pos:] = [0] * (len(nums) - pos)
+\`\`\``,
+        },
+        defaultCode: `def moveZeroes(nums):
+    pos = 0
+    for n in nums:
+        if n != 0:
+            nums[pos] = n
+            pos += 1
+    nums[pos:] = [0] * (len(nums) - pos)
+    return nums
+
+print(moveZeroes([0, 1, 0, 3, 12]))  # [1, 3, 12, 0, 0]
+print(moveZeroes([0, 0, 1]))          # [1, 0, 0]
+print(moveZeroes([1]))                # [1]`,
+        exercise: {
+          question: {
+            "zh-TW": "改用「交換」版本（不另填 0）：遇到非零元素時，與 pos 位置的元素交換，然後 pos+1。這樣整個過程只有交換，不需要最後的填 0 步驟。",
+            en: "Rewrite using the swap approach (no zero-filling at the end): when a non-zero is found, swap it with nums[pos], then increment pos. No zero-fill step needed.",
+          },
+          hint: {
+            "zh-TW": "nums[i], nums[pos] = nums[pos], nums[i]，然後 pos += 1",
+            en: "nums[i], nums[pos] = nums[pos], nums[i], then pos += 1",
+          },
+          answer: `def moveZeroes(nums):
+    pos = 0
+    for i in range(len(nums)):
+        if nums[i] != 0:
+            nums[i], nums[pos] = nums[pos], nums[i]
+            pos += 1
+    return nums
+
+print(moveZeroes([0,1,0,3,12]))  # [1,3,12,0,0]`,
+        },
+      },
+      {
+        id: "majority-element",
+        title: { "zh-TW": "#169 多數元素", en: "#169 Majority Element" },
+        content: {
+          "zh-TW": `## LeetCode #169 — Majority Element（多數元素）
+
+找出出現次數超過 \`⌊n/2⌋\` 的元素（保證存在）。
+
+**Boyer-Moore 投票演算法 — O(n) 時間、O(1) 空間：**
+
+| 狀態 | 動作 |
+|------|------|
+| count == 0 | candidate = 當前元素 |
+| 當前 == candidate | count + 1 |
+| 當前 != candidate | count - 1 |`,
+          en: `## LeetCode #169 — Majority Element
+
+Find the element appearing more than \`⌊n/2⌋\` times (guaranteed to exist).
+
+**Boyer-Moore Voting Algorithm — O(n) time, O(1) space:**
+
+| State | Action |
+|-------|--------|
+| count == 0 | candidate = current element |
+| current == candidate | count + 1 |
+| current != candidate | count - 1 |`,
+        },
+        defaultCode: `def majorityElement(nums):
+    count, candidate = 0, None
+    for n in nums:
+        if count == 0:
+            candidate = n
+        count += 1 if n == candidate else -1
+    return candidate
+
+print(majorityElement([3, 2, 3]))              # 3
+print(majorityElement([2, 2, 1, 1, 1, 2, 2])) # 2`,
+        exercise: {
+          question: {
+            "zh-TW": "用 Python 內建的 Counter 改寫，找到 count 最大的元素（most_common(1)）。比較與 Boyer-Moore 的空間複雜度差異。",
+            en: "Rewrite using Python's Counter to find the element with the highest count (most_common(1)). Compare the space complexity with Boyer-Moore.",
+          },
+          hint: {
+            "zh-TW": "from collections import Counter，然後 Counter(nums).most_common(1)[0][0]",
+            en: "from collections import Counter, then Counter(nums).most_common(1)[0][0]",
+          },
+          answer: `from collections import Counter
+
+def majorityElement(nums):
+    return Counter(nums).most_common(1)[0][0]
+
+print(majorityElement([3,2,3]))           # 3
+print(majorityElement([2,2,1,1,1,2,2]))  # 2`,
+        },
+      },
+      {
+        id: "single-number",
+        title: { "zh-TW": "#136 只出現一次的數字", en: "#136 Single Number" },
+        content: {
+          "zh-TW": `## LeetCode #136 — Single Number（只出現一次的數字）
+
+除了一個元素之外，其餘每個元素都出現兩次。找出那個元素。
+
+**XOR 運算 — O(n) 時間、O(1) 空間：**
+
+\`\`\`python
+from functools import reduce
+import operator
+result = reduce(operator.xor, nums)
+\`\`\`
+
+或直接：
+\`\`\`python
+result = 0
+for n in nums: result ^= n
+\`\`\`
+
+\`a ^ a = 0\`，所有成對的數字自我抵消，剩下唯一的數字。`,
+          en: `## LeetCode #136 — Single Number
+
+Every element appears twice except one. Find that element.
+
+**XOR — O(n) time, O(1) space:**
+
+\`\`\`python
+from functools import reduce
+import operator
+result = reduce(operator.xor, nums)
+\`\`\`
+
+Or simply:
+\`\`\`python
+result = 0
+for n in nums: result ^= n
+\`\`\`
+
+\`a ^ a = 0\`, so all pairs cancel and the unique number remains.`,
+        },
+        defaultCode: `def singleNumber(nums):
+    result = 0
+    for n in nums:
+        result ^= n
+    return result
+
+print(singleNumber([2, 2, 1]))        # 1
+print(singleNumber([4, 1, 2, 1, 2])) # 4
+print(singleNumber([1]))              # 1`,
+        exercise: {
+          question: {
+            "zh-TW": "用數學方法實作：2 * sum(set(nums)) - sum(nums) 即為答案（set 去重後每個元素只計一次，乘以 2 後減去原始總和）。驗證結果相同。",
+            en: "Implement the math approach: 2 * sum(set(nums)) - sum(nums) gives the answer. Verify results match.",
+          },
+          hint: {
+            "zh-TW": "直接 return 2 * sum(set(nums)) - sum(nums)",
+            en: "Simply return 2 * sum(set(nums)) - sum(nums)",
+          },
+          answer: `def singleNumber(nums):
+    return 2 * sum(set(nums)) - sum(nums)
+
+print(singleNumber([2,2,1]))        # 1
+print(singleNumber([4,1,2,1,2]))    # 4`,
+        },
+      },
     ],
   },
   {

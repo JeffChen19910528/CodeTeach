@@ -853,6 +853,542 @@ End Module`,
 End Module`,
         },
       },
+      {
+        id: "valid-parentheses",
+        title: { "zh-TW": "#20 有效的括號", en: "#20 Valid Parentheses" },
+        content: {
+          "zh-TW": `## LeetCode #20 — Valid Parentheses（有效的括號）
+
+判斷字串中的括號是否合法配對。
+
+**VB.NET 用 Stack(Of Char)：**
+
+\`\`\`vb
+Dim stack As New Stack(Of Char)
+For Each ch As Char In s
+  If "([{".Contains(ch) Then
+    stack.Push(ch)
+  Else
+    If stack.Count = 0 Then Return False
+    ' 檢查是否匹配
+  End If
+Next
+Return stack.Count = 0
+\`\`\``,
+          en: `## LeetCode #20 — Valid Parentheses
+
+Check if bracket string has valid matching pairs.
+
+**VB.NET uses Stack(Of Char):**
+
+\`\`\`vb
+Dim stack As New Stack(Of Char)
+For Each ch As Char In s
+  If "([{".Contains(ch) Then
+    stack.Push(ch)
+  Else
+    If stack.Count = 0 Then Return False
+    ' check match
+  End If
+Next
+Return stack.Count = 0
+\`\`\``,
+        },
+        defaultCode: `Module Module1
+    Function IsValid(s As String) As Boolean
+        Dim stack As New System.Collections.Generic.Stack(Of Char)
+        For Each ch As Char In s
+            If "([{".IndexOf(ch) >= 0 Then
+                stack.Push(ch)
+            Else
+                If stack.Count = 0 Then Return False
+                Dim top As Char = stack.Pop()
+                If ch = ")"c AndAlso top <> "("c Then Return False
+                If ch = "]"c AndAlso top <> "["c Then Return False
+                If ch = "}"c AndAlso top <> "{"c Then Return False
+            End If
+        Next
+        Return stack.Count = 0
+    End Function
+    Sub Main()
+        Console.WriteLine(IsValid("()[]{}"))  ' True
+        Console.WriteLine(IsValid("(]"))      ' False
+        Console.WriteLine(IsValid("{[]}"))    ' True
+    End Sub
+End Module`,
+        exercise: {
+          question: {
+            "zh-TW": "改用 Dictionary(Of Char, Char) 來儲存括號配對關係，使程式碼更簡潔。",
+            en: "Rewrite using a Dictionary(Of Char, Char) to store bracket pairs, making the code more concise.",
+          },
+          hint: {
+            "zh-TW": "Dim pairs = New Dictionary(Of Char, Char) From {{\")\", \"(\"}, {\"]\", \"[\"}, {\"}\", \"{\"}}",
+            en: "Dim pairs = New Dictionary(Of Char, Char) From {{\")\", \"(\"}, {\"]\", \"[\"}, {\"}\", \"{\"}}",
+          },
+          answer: `Module Module1
+    Function IsValid(s As String) As Boolean
+        Dim stack As New System.Collections.Generic.Stack(Of Char)
+        Dim pairs As New System.Collections.Generic.Dictionary(Of Char, Char) From {
+            {")"c, "("c}, {"]"c, "["c}, {"}"c, "{"c}
+        }
+        For Each ch As Char In s
+            If "([{".IndexOf(ch) >= 0 Then
+                stack.Push(ch)
+            ElseIf stack.Count = 0 OrElse stack.Pop() <> pairs(ch) Then
+                Return False
+            End If
+        Next
+        Return stack.Count = 0
+    End Function
+    Sub Main()
+        Console.WriteLine(IsValid("()[]{}"))  ' True
+        Console.WriteLine(IsValid("(]"))      ' False
+    End Sub
+End Module`,
+        },
+      },
+      {
+        id: "best-time-stock",
+        title: { "zh-TW": "#121 買賣股票最佳時機", en: "#121 Best Time to Buy and Sell Stock" },
+        content: {
+          "zh-TW": `## LeetCode #121 — Best Time to Buy and Sell Stock
+
+找出最大利潤（只能買賣一次），若無利潤回傳 0。
+
+**一次遍歷 — O(n)：**
+
+\`\`\`vb
+Dim minPrice As Integer = prices(0)
+Dim maxProfit As Integer = 0
+For i As Integer = 1 To prices.Length - 1
+    maxProfit = Math.Max(maxProfit, prices(i) - minPrice)
+    minPrice = Math.Min(minPrice, prices(i))
+Next
+\`\`\``,
+          en: `## LeetCode #121 — Best Time to Buy and Sell Stock
+
+Find maximum profit (buy once, sell once). Return 0 if no profit.
+
+**One pass — O(n):**
+
+\`\`\`vb
+Dim minPrice As Integer = prices(0)
+Dim maxProfit As Integer = 0
+For i As Integer = 1 To prices.Length - 1
+    maxProfit = Math.Max(maxProfit, prices(i) - minPrice)
+    minPrice = Math.Min(minPrice, prices(i))
+Next
+\`\`\``,
+        },
+        defaultCode: `Module Module1
+    Function MaxProfit(prices() As Integer) As Integer
+        Dim minPrice As Integer = prices(0)
+        Dim maxProfit As Integer = 0
+        For i As Integer = 1 To prices.Length - 1
+            maxProfit = Math.Max(maxProfit, prices(i) - minPrice)
+            minPrice = Math.Min(minPrice, prices(i))
+        Next
+        Return maxProfit
+    End Function
+    Sub Main()
+        Console.WriteLine(MaxProfit(New Integer(){7,1,5,3,6,4})) ' 5
+        Console.WriteLine(MaxProfit(New Integer(){7,6,4,3,1}))   ' 0
+    End Sub
+End Module`,
+        exercise: {
+          question: {
+            "zh-TW": "修改函式，同時回傳最佳買入日和賣出日（1-indexed）。測試 {7,1,5,3,6,4} 應輸出 buy=2, sell=5, profit=5。",
+            en: "Modify to also return the best buy and sell day (1-indexed). For {7,1,5,3,6,4}, output buy=2, sell=5, profit=5.",
+          },
+          hint: {
+            "zh-TW": "追蹤 minDay，更新 maxProfit 時同步記錄 bestBuy 和 bestSell",
+            en: "Track minDay; when maxProfit is updated, record bestBuy and bestSell",
+          },
+          answer: `Module Module1
+    Sub MaxProfit(prices() As Integer)
+        Dim minPrice As Integer = prices(0)
+        Dim maxProfit As Integer = 0
+        Dim minDay As Integer = 1, bestBuy As Integer = 1, bestSell As Integer = 1
+        For i As Integer = 1 To prices.Length - 1
+            If prices(i) - minPrice > maxProfit Then
+                maxProfit = prices(i) - minPrice
+                bestBuy = minDay : bestSell = i + 1
+            End If
+            If prices(i) < minPrice Then minPrice = prices(i) : minDay = i + 1
+        Next
+        Console.WriteLine("buy=" & bestBuy & " sell=" & bestSell & " profit=" & maxProfit)
+    End Sub
+    Sub Main()
+        MaxProfit(New Integer(){7,1,5,3,6,4})
+    End Sub
+End Module`,
+        },
+      },
+      {
+        id: "valid-anagram",
+        title: { "zh-TW": "#242 有效的字母異位詞", en: "#242 Valid Anagram" },
+        content: {
+          "zh-TW": `## LeetCode #242 — Valid Anagram（有效的字母異位詞）
+
+判斷兩個字串是否為字母異位詞。
+
+**計數陣列法 — O(n)：**
+
+\`\`\`vb
+Dim count(25) As Integer
+For Each ch As Char In s : count(Asc(ch) - Asc("a"c)) += 1 : Next
+For Each ch As Char In t : count(Asc(ch) - Asc("a"c)) -= 1 : Next
+Return count.All(Function(c) c = 0)
+\`\`\``,
+          en: `## LeetCode #242 — Valid Anagram
+
+Check if two strings are anagrams.
+
+**Count array — O(n):**
+
+\`\`\`vb
+Dim count(25) As Integer
+For Each ch As Char In s : count(Asc(ch) - Asc("a"c)) += 1 : Next
+For Each ch As Char In t : count(Asc(ch) - Asc("a"c)) -= 1 : Next
+Return count.All(Function(c) c = 0)
+\`\`\``,
+        },
+        defaultCode: `Module Module1
+    Function IsAnagram(s As String, t As String) As Boolean
+        If s.Length <> t.Length Then Return False
+        Dim count(25) As Integer
+        For Each ch As Char In s
+            count(Asc(ch) - Asc("a"c)) += 1
+        Next
+        For Each ch As Char In t
+            count(Asc(ch) - Asc("a"c)) -= 1
+        Next
+        For Each c As Integer In count
+            If c <> 0 Then Return False
+        Next
+        Return True
+    End Function
+    Sub Main()
+        Console.WriteLine(IsAnagram("anagram", "nagaram")) ' True
+        Console.WriteLine(IsAnagram("rat", "car"))         ' False
+    End Sub
+End Module`,
+        exercise: {
+          question: {
+            "zh-TW": "改用 LINQ 的 GroupBy 方式：將兩個字串各自分組計數，再比較結果是否相同。",
+            en: "Rewrite using LINQ GroupBy: group each string by character and compare the counts.",
+          },
+          hint: {
+            "zh-TW": "s.GroupBy(c => c).OrderBy(g => g.Key) 比較 t 的分組結果",
+            en: "Compare s.GroupBy(c => c).OrderBy(g => g.Key) with t's grouped result",
+          },
+          answer: `Module Module1
+    Function IsAnagram(s As String, t As String) As Boolean
+        If s.Length <> t.Length Then Return False
+        Dim count(25) As Integer
+        For Each ch As Char In s : count(Asc(ch)-Asc("a"c)) += 1 : Next
+        For Each ch As Char In t : count(Asc(ch)-Asc("a"c)) -= 1 : Next
+        Return Array.TrueForAll(count, Function(c) c = 0)
+    End Function
+    Sub Main()
+        Console.WriteLine(IsAnagram("anagram","nagaram")) ' True
+        Console.WriteLine(IsAnagram("rat","car"))         ' False
+    End Sub
+End Module`,
+        },
+      },
+      {
+        id: "binary-search",
+        title: { "zh-TW": "#704 二分搜尋", en: "#704 Binary Search" },
+        content: {
+          "zh-TW": `## LeetCode #704 — Binary Search（二分搜尋）
+
+在已排序陣列中搜尋目標值，回傳 0-based 索引或 -1。
+
+**二分搜尋 — O(log n)：**
+
+\`\`\`vb
+Dim left As Integer = 0, right As Integer = nums.Length - 1
+While left <= right
+    Dim mid As Integer = left + (right - left) \\ 2
+    If nums(mid) = target Then Return mid
+    ElseIf nums(mid) < target Then left = mid + 1
+    Else right = mid - 1
+End While
+Return -1
+\`\`\``,
+          en: `## LeetCode #704 — Binary Search
+
+Search a sorted array. Return 0-based index or -1.
+
+**Binary Search — O(log n):**
+
+\`\`\`vb
+Dim left As Integer = 0, right As Integer = nums.Length - 1
+While left <= right
+    Dim mid As Integer = left + (right - left) \\ 2
+    If nums(mid) = target Then Return mid
+    ElseIf nums(mid) < target Then left = mid + 1
+    Else right = mid - 1
+End While
+Return -1
+\`\`\``,
+        },
+        defaultCode: `Module Module1
+    Function Search(nums() As Integer, target As Integer) As Integer
+        Dim left As Integer = 0, right As Integer = nums.Length - 1
+        While left <= right
+            Dim mid As Integer = left + (right - left) \\ 2
+            If nums(mid) = target Then Return mid
+            If nums(mid) < target Then left = mid + 1 Else right = mid - 1
+        End While
+        Return -1
+    End Function
+    Sub Main()
+        Console.WriteLine(Search(New Integer(){-1,0,3,5,9,12}, 9))  ' 4
+        Console.WriteLine(Search(New Integer(){-1,0,3,5,9,12}, 2))  ' -1
+    End Sub
+End Module`,
+        exercise: {
+          question: {
+            "zh-TW": "實作 SearchInsert（LeetCode #35）：目標存在回傳索引，否則回傳應插入位置（使排序仍成立）。",
+            en: "Implement SearchInsert (#35): return index if found, or the insertion position to maintain sort order.",
+          },
+          hint: {
+            "zh-TW": "迴圈結束後 left 就是插入位置",
+            en: "After the loop, left is the insertion position",
+          },
+          answer: `Module Module1
+    Function SearchInsert(nums() As Integer, target As Integer) As Integer
+        Dim left As Integer = 0, right As Integer = nums.Length - 1
+        While left <= right
+            Dim mid As Integer = left + (right - left) \\ 2
+            If nums(mid) = target Then Return mid
+            If nums(mid) < target Then left = mid + 1 Else right = mid - 1
+        End While
+        Return left
+    End Function
+    Sub Main()
+        Console.WriteLine(SearchInsert(New Integer(){1,3,5,6},5)) ' 2
+        Console.WriteLine(SearchInsert(New Integer(){1,3,5,6},2)) ' 1
+        Console.WriteLine(SearchInsert(New Integer(){1,3,5,6},7)) ' 4
+    End Sub
+End Module`,
+        },
+      },
+      {
+        id: "contains-duplicate",
+        title: { "zh-TW": "#217 存在重複元素", en: "#217 Contains Duplicate" },
+        content: {
+          "zh-TW": `## LeetCode #217 — Contains Duplicate（存在重複元素）
+
+給定整數陣列，若任一元素出現至少兩次回傳 True，否則 False。
+
+**HashSet 早期退出法 — O(n)：**
+
+\`\`\`vb
+Dim seen As New HashSet(Of Integer)
+For Each n As Integer In nums
+    If Not seen.Add(n) Then Return True
+Next
+Return False
+\`\`\`
+
+\`HashSet.Add()\` 若元素已存在回傳 False。`,
+          en: `## LeetCode #217 — Contains Duplicate
+
+Return True if any element appears at least twice.
+
+**HashSet early-exit — O(n):**
+
+\`\`\`vb
+Dim seen As New HashSet(Of Integer)
+For Each n As Integer In nums
+    If Not seen.Add(n) Then Return True
+Next
+Return False
+\`\`\`
+
+\`HashSet.Add()\` returns False if element already exists.`,
+        },
+        defaultCode: `Module Module1
+    Function ContainsDuplicate(nums() As Integer) As Boolean
+        Dim seen As New System.Collections.Generic.HashSet(Of Integer)
+        For Each n As Integer In nums
+            If Not seen.Add(n) Then Return True
+        Next
+        Return False
+    End Function
+    Sub Main()
+        Console.WriteLine(ContainsDuplicate(New Integer(){1,2,3,1})) ' True
+        Console.WriteLine(ContainsDuplicate(New Integer(){1,2,3,4})) ' False
+    End Sub
+End Module`,
+        exercise: {
+          question: {
+            "zh-TW": "改用 LINQ 的 Distinct().Count() 方式實作，並用 Array.Sort 排序後逐一比較的方式再寫一個版本，比較三者的空間複雜度。",
+            en: "Rewrite using LINQ Distinct().Count(), and also write a version with Array.Sort and adjacent comparison. Compare the space complexity of all three.",
+          },
+          hint: {
+            "zh-TW": "LINQ: nums.Length <> nums.Distinct().Count()；排序版: Array.Sort(tmp) 再比較相鄰",
+            en: "LINQ: nums.Length <> nums.Distinct().Count(); Sort: Array.Sort(tmp) then compare adjacent",
+          },
+          answer: `Module Module1
+    Function ContainsDuplicate(nums() As Integer) As Boolean
+        Dim seen As New System.Collections.Generic.HashSet(Of Integer)
+        For Each n As Integer In nums
+            If Not seen.Add(n) Then Return True
+        Next
+        Return False
+    End Function
+    Sub Main()
+        Console.WriteLine(ContainsDuplicate(New Integer(){1,2,3,1})) ' True
+        Console.WriteLine(ContainsDuplicate(New Integer(){1,2,3,4})) ' False
+    End Sub
+End Module`,
+        },
+      },
+      {
+        id: "majority-element",
+        title: { "zh-TW": "#169 多數元素", en: "#169 Majority Element" },
+        content: {
+          "zh-TW": `## LeetCode #169 — Majority Element（多數元素）
+
+找出出現次數超過 \`⌊n/2⌋\` 的元素（保證存在）。
+
+**Boyer-Moore 投票演算法 — O(n) 時間、O(1) 空間：**
+
+\`\`\`vb
+Dim count As Integer = 0, candidate As Integer = 0
+For Each n As Integer In nums
+    If count = 0 Then candidate = n
+    count += If(n = candidate, 1, -1)
+Next
+Return candidate
+\`\`\``,
+          en: `## LeetCode #169 — Majority Element
+
+Find the element appearing more than ⌊n/2⌋ times.
+
+**Boyer-Moore Voting Algorithm — O(n) time, O(1) space:**
+
+\`\`\`vb
+Dim count As Integer = 0, candidate As Integer = 0
+For Each n As Integer In nums
+    If count = 0 Then candidate = n
+    count += If(n = candidate, 1, -1)
+Next
+Return candidate
+\`\`\``,
+        },
+        defaultCode: `Module Module1
+    Function MajorityElement(nums() As Integer) As Integer
+        Dim count As Integer = 0, candidate As Integer = 0
+        For Each n As Integer In nums
+            If count = 0 Then candidate = n
+            count += If(n = candidate, 1, -1)
+        Next
+        Return candidate
+    End Function
+    Sub Main()
+        Console.WriteLine(MajorityElement(New Integer(){3,2,3}))          ' 3
+        Console.WriteLine(MajorityElement(New Integer(){2,2,1,1,1,2,2})) ' 2
+    End Sub
+End Module`,
+        exercise: {
+          question: {
+            "zh-TW": "用 Dictionary(Of Integer, Integer) 計算頻率，找到 count > n\\2 的元素就立即回傳。",
+            en: "Use Dictionary(Of Integer, Integer) to count frequencies, returning as soon as count > n\\2.",
+          },
+          hint: {
+            "zh-TW": "freq(n) = freq.GetValueOrDefault(n, 0) + 1，若 freq(n) > nums.Length \\ 2 就 Return n",
+            en: "freq(n) = freq.GetValueOrDefault(n, 0) + 1; if freq(n) > nums.Length \\ 2 Then Return n",
+          },
+          answer: `Module Module1
+    Function MajorityElement(nums() As Integer) As Integer
+        Dim freq As New System.Collections.Generic.Dictionary(Of Integer, Integer)
+        For Each n As Integer In nums
+            freq(n) = If(freq.ContainsKey(n), freq(n) + 1, 1)
+            If freq(n) > nums.Length \\ 2 Then Return n
+        Next
+        Return -1
+    End Function
+    Sub Main()
+        Console.WriteLine(MajorityElement(New Integer(){3,2,3}))         ' 3
+        Console.WriteLine(MajorityElement(New Integer(){2,2,1,1,1,2,2}))' 2
+    End Sub
+End Module`,
+        },
+      },
+      {
+        id: "single-number",
+        title: { "zh-TW": "#136 只出現一次的數字", en: "#136 Single Number" },
+        content: {
+          "zh-TW": `## LeetCode #136 — Single Number（只出現一次的數字）
+
+除了一個元素之外，其餘每個元素都出現兩次，找出那個元素。
+
+**XOR — O(n) 時間、O(1) 空間：**
+
+\`\`\`vb
+Dim res As Integer = 0
+For Each n As Integer In nums
+    res = res Xor n
+Next
+Return res
+\`\`\`
+
+VB.NET 的 \`Xor\` 關鍵字即位元 XOR 運算。`,
+          en: `## LeetCode #136 — Single Number
+
+Every element appears twice except one. Find it.
+
+**XOR — O(n) time, O(1) space:**
+
+\`\`\`vb
+Dim res As Integer = 0
+For Each n As Integer In nums
+    res = res Xor n
+Next
+Return res
+\`\`\`
+
+VB.NET's \`Xor\` keyword is bitwise XOR.`,
+        },
+        defaultCode: `Module Module1
+    Function SingleNumber(nums() As Integer) As Integer
+        Dim res As Integer = 0
+        For Each n As Integer In nums
+            res = res Xor n
+        Next
+        Return res
+    End Function
+    Sub Main()
+        Console.WriteLine(SingleNumber(New Integer(){2,2,1}))       ' 1
+        Console.WriteLine(SingleNumber(New Integer(){4,1,2,1,2}))   ' 4
+        Console.WriteLine(SingleNumber(New Integer(){1}))           ' 1
+    End Sub
+End Module`,
+        exercise: {
+          question: {
+            "zh-TW": "用 LINQ 的 Aggregate 搭配 Xor 重寫（Function(acc, n) acc Xor n），確認結果相同。",
+            en: "Rewrite using LINQ Aggregate with Xor (Function(acc, n) acc Xor n), and verify the same result.",
+          },
+          hint: {
+            "zh-TW": "Return nums.Aggregate(0, Function(acc, n) acc Xor n)",
+            en: "Return nums.Aggregate(0, Function(acc, n) acc Xor n)",
+          },
+          answer: `Module Module1
+    Function SingleNumber(nums() As Integer) As Integer
+        Return nums.Aggregate(0, Function(acc, n) acc Xor n)
+    End Function
+    Sub Main()
+        Console.WriteLine(SingleNumber(New Integer(){2,2,1}))      ' 1
+        Console.WriteLine(SingleNumber(New Integer(){4,1,2,1,2}))  ' 4
+    End Sub
+End Module`,
+        },
+      },
     ],
   },
   {

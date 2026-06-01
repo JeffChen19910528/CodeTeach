@@ -1332,6 +1332,295 @@ Search sorted array for target. Key: left<=right, mid=(left+right)/2, if too sma
 }`,
         },
       },
+      {
+        id: "contains-duplicate",
+        title: { "zh-TW": "#217 存在重複元素", en: "#217 Contains Duplicate" },
+        content: {
+          "zh-TW": `## LeetCode #217 — Contains Duplicate（存在重複元素）
+
+給定整數陣列，若任一元素出現至少兩次回傳 \`true\`，否則 \`false\`。
+
+**HashSet 早期退出法：**
+
+\`\`\`java
+Set<Integer> seen = new HashSet<>();
+for (int n : nums)
+    if (!seen.add(n)) return true;
+return false;
+\`\`\`
+
+\`HashSet.add()\` 若元素已存在回傳 \`false\`，可直接用作判斷。`,
+          en: `## LeetCode #217 — Contains Duplicate
+
+Return \`true\` if any value appears at least twice.
+
+**HashSet early-exit:**
+
+\`\`\`java
+Set<Integer> seen = new HashSet<>();
+for (int n : nums)
+    if (!seen.add(n)) return true;
+return false;
+\`\`\`
+
+\`HashSet.add()\` returns \`false\` if already present — use directly as condition.`,
+        },
+        defaultCode: `import java.util.HashSet;
+import java.util.Set;
+
+class Main {
+    static boolean containsDuplicate(int[] nums) {
+        Set<Integer> seen = new HashSet<>();
+        for (int n : nums)
+            if (!seen.add(n)) return true;
+        return false;
+    }
+    public static void main(String[] args) {
+        System.out.println(containsDuplicate(new int[]{1,2,3,1})); // true
+        System.out.println(containsDuplicate(new int[]{1,2,3,4})); // false
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "改用排序後檢查相鄰元素的方法（Arrays.sort）。注意：此方法會修改原陣列。",
+            en: "Rewrite using Arrays.sort and checking adjacent elements. Note: this modifies the original array.",
+          },
+          hint: {
+            "zh-TW": "Arrays.sort(nums)，再 for 迴圈比較 nums[i] == nums[i+1]",
+            en: "Arrays.sort(nums), then loop checking nums[i] == nums[i+1]",
+          },
+          answer: `import java.util.Arrays;
+class Main {
+    static boolean containsDuplicate(int[] nums) {
+        Arrays.sort(nums);
+        for (int i = 0; i < nums.length - 1; i++)
+            if (nums[i] == nums[i+1]) return true;
+        return false;
+    }
+    public static void main(String[] args) {
+        System.out.println(containsDuplicate(new int[]{1,2,3,1})); // true
+        System.out.println(containsDuplicate(new int[]{1,2,3,4})); // false
+    }
+}`,
+        },
+      },
+      {
+        id: "move-zeroes",
+        title: { "zh-TW": "#283 移動零", en: "#283 Move Zeroes" },
+        content: {
+          "zh-TW": `## LeetCode #283 — Move Zeroes（移動零）
+
+原地將所有 \`0\` 移到陣列末尾，保持非零元素相對順序。
+
+**雙指針法：**
+
+\`\`\`java
+int pos = 0;
+for (int n : nums) if (n != 0) nums[pos++] = n;
+Arrays.fill(nums, pos, nums.length, 0);
+\`\`\`
+
+\`Arrays.fill(arr, fromIndex, toIndex, val)\` 填充指定範圍。`,
+          en: `## LeetCode #283 — Move Zeroes
+
+Move all \`0\`s to the end in-place, maintaining relative order.
+
+**Two-pointer approach:**
+
+\`\`\`java
+int pos = 0;
+for (int n : nums) if (n != 0) nums[pos++] = n;
+Arrays.fill(nums, pos, nums.length, 0);
+\`\`\`
+
+\`Arrays.fill(arr, fromIndex, toIndex, val)\` fills the specified range.`,
+        },
+        defaultCode: `import java.util.Arrays;
+
+class Main {
+    static void moveZeroes(int[] nums) {
+        int pos = 0;
+        for (int n : nums) if (n != 0) nums[pos++] = n;
+        Arrays.fill(nums, pos, nums.length, 0);
+    }
+    public static void main(String[] args) {
+        int[] a = {0, 1, 0, 3, 12};
+        moveZeroes(a);
+        System.out.println(Arrays.toString(a)); // [1, 3, 12, 0, 0]
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "改用「交換」版本（不使用 Arrays.fill）：遇到非零元素時與 pos 位置交換，使整個過程只有交換操作。",
+            en: "Rewrite using the swap approach (no Arrays.fill): swap non-zero elements with the element at pos, so the process is only swaps.",
+          },
+          hint: {
+            "zh-TW": "int tmp = nums[i]; nums[i] = nums[pos]; nums[pos] = tmp; pos++;",
+            en: "int tmp = nums[i]; nums[i] = nums[pos]; nums[pos] = tmp; pos++;",
+          },
+          answer: `import java.util.Arrays;
+class Main {
+    static void moveZeroes(int[] nums) {
+        int pos = 0;
+        for (int i = 0; i < nums.length; i++) {
+            if (nums[i] != 0) {
+                int tmp = nums[i]; nums[i] = nums[pos]; nums[pos] = tmp;
+                pos++;
+            }
+        }
+    }
+    public static void main(String[] args) {
+        int[] a = {0,1,0,3,12};
+        moveZeroes(a);
+        System.out.println(Arrays.toString(a)); // [1, 3, 12, 0, 0]
+    }
+}`,
+        },
+      },
+      {
+        id: "majority-element",
+        title: { "zh-TW": "#169 多數元素", en: "#169 Majority Element" },
+        content: {
+          "zh-TW": `## LeetCode #169 — Majority Element（多數元素）
+
+找出出現次數超過 \`⌊n/2⌋\` 的元素（保證存在）。
+
+**Boyer-Moore 投票演算法 — O(n) 時間、O(1) 空間：**
+
+\`\`\`java
+int count = 0, candidate = 0;
+for (int n : nums) {
+    if (count == 0) candidate = n;
+    count += (n == candidate) ? 1 : -1;
+}
+return candidate;
+\`\`\``,
+          en: `## LeetCode #169 — Majority Element
+
+Find the element appearing more than \`⌊n/2⌋\` times.
+
+**Boyer-Moore Voting Algorithm — O(n) time, O(1) space:**
+
+\`\`\`java
+int count = 0, candidate = 0;
+for (int n : nums) {
+    if (count == 0) candidate = n;
+    count += (n == candidate) ? 1 : -1;
+}
+return candidate;
+\`\`\``,
+        },
+        defaultCode: `class Main {
+    static int majorityElement(int[] nums) {
+        int count = 0, candidate = 0;
+        for (int n : nums) {
+            if (count == 0) candidate = n;
+            count += (n == candidate) ? 1 : -1;
+        }
+        return candidate;
+    }
+    public static void main(String[] args) {
+        System.out.println(majorityElement(new int[]{3, 2, 3}));          // 3
+        System.out.println(majorityElement(new int[]{2, 2, 1, 1, 1, 2, 2})); // 2
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "用 HashMap 計算頻率，找到 count > n/2 的元素就立即回傳（早期退出）。",
+            en: "Use a HashMap to count frequencies, returning immediately when count > n/2 (early exit).",
+          },
+          hint: {
+            "zh-TW": "map.merge(n, 1, Integer::sum)，再 if (map.get(n) > nums.length/2) return n",
+            en: "map.merge(n, 1, Integer::sum), then if (map.get(n) > nums.length/2) return n",
+          },
+          answer: `import java.util.HashMap;
+import java.util.Map;
+class Main {
+    static int majorityElement(int[] nums) {
+        Map<Integer,Integer> map = new HashMap<>();
+        for (int n : nums) {
+            map.merge(n, 1, Integer::sum);
+            if (map.get(n) > nums.length / 2) return n;
+        }
+        return -1;
+    }
+    public static void main(String[] args) {
+        System.out.println(majorityElement(new int[]{3,2,3}));         // 3
+        System.out.println(majorityElement(new int[]{2,2,1,1,1,2,2})); // 2
+    }
+}`,
+        },
+      },
+      {
+        id: "single-number",
+        title: { "zh-TW": "#136 只出現一次的數字", en: "#136 Single Number" },
+        content: {
+          "zh-TW": `## LeetCode #136 — Single Number（只出現一次的數字）
+
+除了一個元素之外，其餘每個元素都出現兩次，找出那個元素。
+
+**XOR — O(n) 時間、O(1) 空間：**
+
+\`\`\`java
+int res = 0;
+for (int n : nums) res ^= n;
+return res;
+\`\`\`
+
+Java Stream 版：
+\`\`\`java
+return Arrays.stream(nums).reduce(0, (a, b) -> a ^ b);
+\`\`\``,
+          en: `## LeetCode #136 — Single Number
+
+Every element appears twice except one. Find it.
+
+**XOR — O(n) time, O(1) space:**
+
+\`\`\`java
+int res = 0;
+for (int n : nums) res ^= n;
+return res;
+\`\`\`
+
+Java Stream version:
+\`\`\`java
+return Arrays.stream(nums).reduce(0, (a, b) -> a ^ b);
+\`\`\``,
+        },
+        defaultCode: `class Main {
+    static int singleNumber(int[] nums) {
+        int res = 0;
+        for (int n : nums) res ^= n;
+        return res;
+    }
+    public static void main(String[] args) {
+        System.out.println(singleNumber(new int[]{2, 2, 1}));       // 1
+        System.out.println(singleNumber(new int[]{4, 1, 2, 1, 2})); // 4
+        System.out.println(singleNumber(new int[]{1}));             // 1
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "改用 Java Stream 的 reduce 方式重寫（使用 Arrays.stream(nums).reduce(0, (a,b) -> a^b)），確認結果相同。",
+            en: "Rewrite using Java Stream's reduce (Arrays.stream(nums).reduce(0, (a,b) -> a^b)), and verify the same result.",
+          },
+          hint: {
+            "zh-TW": "需要 import java.util.Arrays; 然後 return Arrays.stream(nums).reduce(0, (a,b) -> a^b);",
+            en: "Need import java.util.Arrays; then return Arrays.stream(nums).reduce(0, (a,b) -> a^b);",
+          },
+          answer: `import java.util.Arrays;
+class Main {
+    static int singleNumber(int[] nums) {
+        return Arrays.stream(nums).reduce(0, (a, b) -> a ^ b);
+    }
+    public static void main(String[] args) {
+        System.out.println(singleNumber(new int[]{2,2,1}));      // 1
+        System.out.println(singleNumber(new int[]{4,1,2,1,2}));  // 4
+    }
+}`,
+        },
+      },
     ],
   },
   {

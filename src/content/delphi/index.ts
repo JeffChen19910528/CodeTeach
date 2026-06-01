@@ -1058,6 +1058,592 @@ begin
 end.`,
         },
       },
+      {
+        id: "valid-parentheses",
+        title: { "zh-TW": "#20 有效的括號", en: "#20 Valid Parentheses" },
+        content: {
+          "zh-TW": `## LeetCode #20 — Valid Parentheses（有效的括號）
+
+判斷字串中的括號是否合法配對。
+
+**Pascal 用動態陣列模擬 Stack：**
+
+\`\`\`pascal
+var stack: array of Char;
+SetLength(stack, Length(s));
+stackTop := -1;
+// push: Inc(stackTop); stack[stackTop] := ch;
+// pop:  stack[stackTop]; Dec(stackTop);
+\`\`\``,
+          en: `## LeetCode #20 — Valid Parentheses
+
+Check if bracket string has valid matching pairs.
+
+**Pascal uses a dynamic array as a stack:**
+
+\`\`\`pascal
+var stack: array of Char;
+SetLength(stack, Length(s));
+stackTop := -1;
+// push: Inc(stackTop); stack[stackTop] := ch;
+// pop:  stack[stackTop]; Dec(stackTop);
+\`\`\``,
+        },
+        defaultCode: `program ValidParentheses;
+
+function IsValid(s: string): Boolean;
+var
+  stack: array of Char;
+  stackTop, i: Integer;
+  ch: Char;
+begin
+  SetLength(stack, Length(s));
+  stackTop := -1;
+  for i := 1 to Length(s) do
+  begin
+    ch := s[i];
+    if (ch = '(') or (ch = '[') or (ch = '{') then
+    begin
+      Inc(stackTop);
+      stack[stackTop] := ch;
+    end
+    else
+    begin
+      if stackTop < 0 then begin Result := False; Exit; end;
+      if (ch = ')') and (stack[stackTop] <> '(') then begin Result := False; Exit; end;
+      if (ch = ']') and (stack[stackTop] <> '[') then begin Result := False; Exit; end;
+      if (ch = '}') and (stack[stackTop] <> '{') then begin Result := False; Exit; end;
+      Dec(stackTop);
+    end;
+  end;
+  Result := stackTop = -1;
+end;
+
+begin
+  WriteLn(IsValid('()[]{}'));  { True }
+  WriteLn(IsValid('(]'));      { False }
+  WriteLn(IsValid('{[]}'));    { True }
+end.`,
+        exercise: {
+          question: {
+            "zh-TW": "修改程式，當回傳 False 時同時印出第幾個位置的括號不匹配（1-indexed）。測試 '([)]' 應印出 position 3 mismatch。",
+            en: "Modify to print the mismatch position (1-indexed) when returning False. Test '([)]' should print position 3 mismatch.",
+          },
+          hint: {
+            "zh-TW": "在迴圈內用 i 追蹤當前位置，發現不匹配時印出 WriteLn('position ', i, ' mismatch')",
+            en: "Use i to track position in the loop; when mismatch found, WriteLn('position ', i, ' mismatch')",
+          },
+          answer: `program ValidParentheses;
+function IsValid(s: string): Boolean;
+var stack: array of Char; stackTop, i: Integer; ch: Char;
+begin
+  SetLength(stack, Length(s)); stackTop := -1;
+  for i := 1 to Length(s) do begin
+    ch := s[i];
+    if (ch='(') or (ch='[') or (ch='{') then begin Inc(stackTop); stack[stackTop]:=ch; end
+    else begin
+      if (stackTop<0) or
+         ((ch=')') and (stack[stackTop]<>'(')) or
+         ((ch=']') and (stack[stackTop]<>'[')) or
+         ((ch='}') and (stack[stackTop]<>'{')) then begin
+        WriteLn('position ', i, ' mismatch');
+        Result:=False; Exit;
+      end;
+      Dec(stackTop);
+    end;
+  end;
+  Result := stackTop = -1;
+end;
+begin IsValid('([)]'); end.`,
+        },
+      },
+      {
+        id: "best-time-stock",
+        title: { "zh-TW": "#121 買賣股票最佳時機", en: "#121 Best Time to Buy and Sell Stock" },
+        content: {
+          "zh-TW": `## LeetCode #121 — Best Time to Buy and Sell Stock
+
+找出最大利潤（買入後某天賣出），若無利潤回傳 0。
+
+**一次遍歷 — O(n)：**
+
+\`\`\`pascal
+minPrice := prices[1];
+maxProfit := 0;
+for i := 2 to n do begin
+  if prices[i] - minPrice > maxProfit then
+    maxProfit := prices[i] - minPrice;
+  if prices[i] < minPrice then
+    minPrice := prices[i];
+end;
+\`\`\``,
+          en: `## LeetCode #121 — Best Time to Buy and Sell Stock
+
+Find the maximum profit (buy then sell on a later day). Return 0 if no profit.
+
+**One pass — O(n):**
+
+\`\`\`pascal
+minPrice := prices[1];
+maxProfit := 0;
+for i := 2 to n do begin
+  if prices[i] - minPrice > maxProfit then
+    maxProfit := prices[i] - minPrice;
+  if prices[i] < minPrice then
+    minPrice := prices[i];
+end;
+\`\`\``,
+        },
+        defaultCode: `program StockProfit;
+
+function MaxProfit(prices: array of Integer): Integer;
+var
+  minPrice, maxProfit, i: Integer;
+begin
+  minPrice := prices[0];
+  maxProfit := 0;
+  for i := 1 to High(prices) do
+  begin
+    if prices[i] - minPrice > maxProfit then
+      maxProfit := prices[i] - minPrice;
+    if prices[i] < minPrice then
+      minPrice := prices[i];
+  end;
+  Result := maxProfit;
+end;
+
+begin
+  WriteLn(MaxProfit([7,1,5,3,6,4]));  { 5 }
+  WriteLn(MaxProfit([7,6,4,3,1]));    { 0 }
+end.`,
+        exercise: {
+          question: {
+            "zh-TW": "修改函式，同時回傳最佳買入日和賣出日（1-indexed）。測試 [7,1,5,3,6,4] 應回傳 buy=2, sell=5, profit=5。",
+            en: "Modify to also return the best buy and sell day (1-indexed). For [7,1,5,3,6,4], expect buy=2, sell=5, profit=5.",
+          },
+          hint: {
+            "zh-TW": "追蹤 minDay（最低價的索引），更新 maxProfit 時同步記錄 bestBuy 和 bestSell",
+            en: "Track minDay (index of minimum price); when updating maxProfit, record bestBuy and bestSell",
+          },
+          answer: `program StockProfit;
+procedure MaxProfit(prices: array of Integer);
+var minPrice, maxProfit, minDay, bestBuy, bestSell, i: Integer;
+begin
+  minPrice:=prices[0]; maxProfit:=0; minDay:=1; bestBuy:=1; bestSell:=1;
+  for i:=1 to High(prices) do begin
+    if prices[i]-minPrice > maxProfit then begin
+      maxProfit:=prices[i]-minPrice; bestBuy:=minDay; bestSell:=i+1;
+    end;
+    if prices[i]<minPrice then begin minPrice:=prices[i]; minDay:=i+1; end;
+  end;
+  WriteLn('buy=',bestBuy,' sell=',bestSell,' profit=',maxProfit);
+end;
+begin MaxProfit([7,1,5,3,6,4]); end.`,
+        },
+      },
+      {
+        id: "valid-anagram",
+        title: { "zh-TW": "#242 有效的字母異位詞", en: "#242 Valid Anagram" },
+        content: {
+          "zh-TW": `## LeetCode #242 — Valid Anagram（有效的字母異位詞）
+
+判斷兩個字串是否為字母異位詞（組成字母相同，順序不同）。
+
+**計數陣列法 — O(n)：**
+
+\`\`\`pascal
+var count: array[0..25] of Integer;
+// 遍歷 s 時 +1，遍歷 t 時 -1
+// 最後確認所有 count[i] = 0
+\`\`\``,
+          en: `## LeetCode #242 — Valid Anagram
+
+Check if two strings are anagrams (same letters, different order).
+
+**Count array approach — O(n):**
+
+\`\`\`pascal
+var count: array[0..25] of Integer;
+// +1 for each char in s, -1 for each in t
+// valid if all count[i] = 0
+\`\`\``,
+        },
+        defaultCode: `program ValidAnagram;
+
+function IsAnagram(s, t: string): Boolean;
+var
+  count: array[0..25] of Integer;
+  i: Integer;
+begin
+  if Length(s) <> Length(t) then begin Result := False; Exit; end;
+  FillChar(count, SizeOf(count), 0);
+  for i := 1 to Length(s) do
+  begin
+    Inc(count[Ord(s[i]) - Ord('a')]);
+    Dec(count[Ord(t[i]) - Ord('a')]);
+  end;
+  Result := True;
+  for i := 0 to 25 do
+    if count[i] <> 0 then begin Result := False; Exit; end;
+end;
+
+begin
+  WriteLn(IsAnagram('anagram', 'nagaram'));  { True }
+  WriteLn(IsAnagram('rat', 'car'));          { False }
+end.`,
+        exercise: {
+          question: {
+            "zh-TW": "擴充函式：當回傳 False 時，印出兩個字串中頻率不同的字元及其差異。例如 'rat' vs 'car' 應印出 r:+1 c:-1 a:0 t:+1（非零的差異）。",
+            en: "Extend: when returning False, print which characters differ and by how much. For 'rat' vs 'car', print non-zero differences.",
+          },
+          hint: {
+            "zh-TW": "遍歷 count 陣列，若 count[i] <> 0 就印出 Chr(i + Ord('a')), ':', count[i]",
+            en: "Loop through count; if count[i] <> 0, print Chr(i + Ord('a')), ':', count[i]",
+          },
+          answer: `program ValidAnagram;
+function IsAnagram(s, t: string): Boolean;
+var count: array[0..25] of Integer; i: Integer;
+begin
+  if Length(s)<>Length(t) then begin Result:=False; Exit; end;
+  FillChar(count,SizeOf(count),0);
+  for i:=1 to Length(s) do begin Inc(count[Ord(s[i])-Ord('a')]); Dec(count[Ord(t[i])-Ord('a')]); end;
+  Result:=True;
+  for i:=0 to 25 do
+    if count[i]<>0 then begin WriteLn(Chr(i+Ord('a')),':',count[i]); Result:=False; end;
+end;
+begin IsAnagram('rat','car'); end.`,
+        },
+      },
+      {
+        id: "binary-search",
+        title: { "zh-TW": "#704 二分搜尋", en: "#704 Binary Search" },
+        content: {
+          "zh-TW": `## LeetCode #704 — Binary Search（二分搜尋）
+
+在已排序的整數陣列中搜尋目標值，找到回傳索引（0-based），否則回傳 -1。
+
+**二分搜尋 — O(log n)：**
+
+\`\`\`pascal
+left := 0; right := n - 1;
+while left <= right do begin
+  mid := left + (right - left) div 2;
+  if arr[mid] = target then Exit(mid)
+  else if arr[mid] < target then left := mid + 1
+  else right := mid - 1;
+end;
+Result := -1;
+\`\`\``,
+          en: `## LeetCode #704 — Binary Search
+
+Search a sorted array for a target. Return its index (0-based) or -1 if not found.
+
+**Binary Search — O(log n):**
+
+\`\`\`pascal
+left := 0; right := n - 1;
+while left <= right do begin
+  mid := left + (right - left) div 2;
+  if arr[mid] = target then Exit(mid)
+  else if arr[mid] < target then left := mid + 1
+  else right := mid - 1;
+end;
+Result := -1;
+\`\`\``,
+        },
+        defaultCode: `program BinarySearch;
+
+function Search(nums: array of Integer; target: Integer): Integer;
+var
+  left, right, mid: Integer;
+begin
+  left := 0;
+  right := High(nums);
+  while left <= right do
+  begin
+    mid := left + (right - left) div 2;
+    if nums[mid] = target then begin Result := mid; Exit; end
+    else if nums[mid] < target then left := mid + 1
+    else right := mid - 1;
+  end;
+  Result := -1;
+end;
+
+begin
+  WriteLn(Search([-1,0,3,5,9,12], 9));   { 4 }
+  WriteLn(Search([-1,0,3,5,9,12], 2));   { -1 }
+end.`,
+        exercise: {
+          question: {
+            "zh-TW": "實作 SearchInsert（LeetCode #35）：若目標存在回傳其索引，若不存在回傳應插入的位置。測試 [1,3,5,6] target=2 應回傳 1。",
+            en: "Implement SearchInsert (#35): return target's index if found, or the insertion position. Test [1,3,5,6] target=2 should return 1.",
+          },
+          hint: {
+            "zh-TW": "迴圈結束後 left 就是插入位置",
+            en: "After the loop ends, left is the insertion position",
+          },
+          answer: `program SearchInsert;
+function SearchInsert(nums: array of Integer; target: Integer): Integer;
+var left, right, mid: Integer;
+begin
+  left:=0; right:=High(nums);
+  while left<=right do begin
+    mid:=left+(right-left) div 2;
+    if nums[mid]=target then begin Result:=mid; Exit; end
+    else if nums[mid]<target then left:=mid+1
+    else right:=mid-1;
+  end;
+  Result:=left;
+end;
+begin
+  WriteLn(SearchInsert([1,3,5,6],5));  { 2 }
+  WriteLn(SearchInsert([1,3,5,6],2));  { 1 }
+  WriteLn(SearchInsert([1,3,5,6],7));  { 4 }
+end.`,
+        },
+      },
+      {
+        id: "contains-duplicate",
+        title: { "zh-TW": "#217 存在重複元素", en: "#217 Contains Duplicate" },
+        content: {
+          "zh-TW": `## LeetCode #217 — Contains Duplicate（存在重複元素）
+
+給定整數陣列，若任一元素出現至少兩次回傳 True，否則 False。
+
+**排序後比較相鄰元素 — O(n log n)：**
+
+\`\`\`pascal
+// 用氣泡排序或其他排序後
+for i := 0 to High(nums) - 1 do
+  if nums[i] = nums[i+1] then begin Result := True; Exit; end;
+\`\`\`
+
+**暴力法 — O(n²)（小陣列適用）：**
+
+\`\`\`pascal
+for i := 0 to High(nums) do
+  for j := i+1 to High(nums) do
+    if nums[i] = nums[j] then...
+\`\`\``,
+          en: `## LeetCode #217 — Contains Duplicate
+
+Return True if any element appears at least twice.
+
+**Sort then check adjacent — O(n log n):**
+
+\`\`\`pascal
+for i := 0 to High(nums) - 1 do
+  if nums[i] = nums[i+1] then begin Result := True; Exit; end;
+\`\`\`
+
+**Brute force — O(n²) (works for small arrays):**
+
+\`\`\`pascal
+for i := 0 to High(nums) do
+  for j := i+1 to High(nums) do
+    if nums[i] = nums[j] then...
+\`\`\``,
+        },
+        defaultCode: `program ContainsDuplicate;
+
+procedure BubbleSort(var arr: array of Integer);
+var i, j, tmp: Integer;
+begin
+  for i := 0 to High(arr) - 1 do
+    for j := 0 to High(arr) - 1 - i do
+      if arr[j] > arr[j+1] then
+      begin tmp := arr[j]; arr[j] := arr[j+1]; arr[j+1] := tmp; end;
+end;
+
+function ContainsDuplicate(nums: array of Integer): Boolean;
+var i: Integer;
+begin
+  BubbleSort(nums);
+  for i := 0 to High(nums) - 1 do
+    if nums[i] = nums[i+1] then begin Result := True; Exit; end;
+  Result := False;
+end;
+
+begin
+  WriteLn(ContainsDuplicate([1,2,3,1]));  { True }
+  WriteLn(ContainsDuplicate([1,2,3,4]));  { False }
+end.`,
+        exercise: {
+          question: {
+            "zh-TW": "改用暴力雙重迴圈（不排序），找到第一對重複元素就印出其值和位置。",
+            en: "Rewrite using brute force nested loops (no sorting), and print the value and positions when the first duplicate is found.",
+          },
+          hint: {
+            "zh-TW": "外層 i 從 0，內層 j 從 i+1，找到 nums[i]=nums[j] 時印出並回傳 True",
+            en: "Outer i from 0, inner j from i+1; when nums[i]=nums[j], print and return True",
+          },
+          answer: `program ContainsDuplicate;
+function ContainsDuplicate(nums: array of Integer): Boolean;
+var i, j: Integer;
+begin
+  for i:=0 to High(nums)-1 do
+    for j:=i+1 to High(nums) do
+      if nums[i]=nums[j] then begin
+        WriteLn('Duplicate: ',nums[i],' at pos ',i+1,' and ',j+1);
+        Result:=True; Exit;
+      end;
+  Result:=False;
+end;
+begin
+  ContainsDuplicate([1,2,3,1]);  { Duplicate: 1 at pos 1 and 4 }
+  ContainsDuplicate([1,2,3,4]);  { False }
+end.`,
+        },
+      },
+      {
+        id: "majority-element",
+        title: { "zh-TW": "#169 多數元素", en: "#169 Majority Element" },
+        content: {
+          "zh-TW": `## LeetCode #169 — Majority Element（多數元素）
+
+找出出現次數超過 \`⌊n/2⌋\` 的元素（保證存在）。
+
+**Boyer-Moore 投票演算法 — O(n) 時間、O(1) 空間：**
+
+\`\`\`pascal
+count := 0; candidate := 0;
+for i := 0 to High(nums) do begin
+  if count = 0 then candidate := nums[i];
+  if nums[i] = candidate then Inc(count)
+  else Dec(count);
+end;
+Result := candidate;
+\`\`\``,
+          en: `## LeetCode #169 — Majority Element
+
+Find the element appearing more than ⌊n/2⌋ times.
+
+**Boyer-Moore Voting Algorithm — O(n) time, O(1) space:**
+
+\`\`\`pascal
+count := 0; candidate := 0;
+for i := 0 to High(nums) do begin
+  if count = 0 then candidate := nums[i];
+  if nums[i] = candidate then Inc(count)
+  else Dec(count);
+end;
+Result := candidate;
+\`\`\``,
+        },
+        defaultCode: `program MajorityElement;
+
+function MajorityEl(nums: array of Integer): Integer;
+var
+  count, candidate, i: Integer;
+begin
+  count := 0; candidate := 0;
+  for i := 0 to High(nums) do
+  begin
+    if count = 0 then candidate := nums[i];
+    if nums[i] = candidate then Inc(count)
+    else Dec(count);
+  end;
+  Result := candidate;
+end;
+
+begin
+  WriteLn(MajorityEl([3,2,3]));            { 3 }
+  WriteLn(MajorityEl([2,2,1,1,1,2,2]));   { 2 }
+end.`,
+        exercise: {
+          question: {
+            "zh-TW": "用排序法重寫：對陣列排序後，中間位置 nums[n div 2] 就是多數元素。解釋為什麼這個方法有效。",
+            en: "Rewrite using sort: after sorting, nums[n div 2] is the majority element. Explain why this works.",
+          },
+          hint: {
+            "zh-TW": "先 BubbleSort，然後直接回傳 nums[High(nums) div 2]",
+            en: "BubbleSort first, then return nums[High(nums) div 2]",
+          },
+          answer: `program MajorityElement;
+procedure BubbleSort(var arr: array of Integer);
+var i,j,tmp: Integer;
+begin
+  for i:=0 to High(arr)-1 do
+    for j:=0 to High(arr)-1-i do
+      if arr[j]>arr[j+1] then begin tmp:=arr[j]; arr[j]:=arr[j+1]; arr[j+1]:=tmp; end;
+end;
+function MajorityEl(nums: array of Integer): Integer;
+begin BubbleSort(nums); Result:=nums[High(nums) div 2]; end;
+begin
+  WriteLn(MajorityEl([3,2,3]));           { 3 }
+  WriteLn(MajorityEl([2,2,1,1,1,2,2]));  { 2 }
+end.`,
+        },
+      },
+      {
+        id: "single-number",
+        title: { "zh-TW": "#136 只出現一次的數字", en: "#136 Single Number" },
+        content: {
+          "zh-TW": `## LeetCode #136 — Single Number（只出現一次的數字）
+
+除了一個元素之外，其餘每個元素都出現兩次，找出那個元素。
+
+**XOR — O(n) 時間、O(1) 空間：**
+
+\`\`\`pascal
+res := 0;
+for i := 0 to High(nums) do
+  res := res xor nums[i];
+Result := res;
+\`\`\`
+
+Pascal/Delphi 的 \`xor\` 關鍵字就是位元 XOR 運算。`,
+          en: `## LeetCode #136 — Single Number
+
+Every element appears twice except one. Find it.
+
+**XOR — O(n) time, O(1) space:**
+
+\`\`\`pascal
+res := 0;
+for i := 0 to High(nums) do
+  res := res xor nums[i];
+Result := res;
+\`\`\`
+
+Pascal/Delphi uses the \`xor\` keyword for bitwise XOR.`,
+        },
+        defaultCode: `program SingleNumber;
+
+function SingleNum(nums: array of Integer): Integer;
+var
+  res, i: Integer;
+begin
+  res := 0;
+  for i := 0 to High(nums) do
+    res := res xor nums[i];
+  Result := res;
+end;
+
+begin
+  WriteLn(SingleNum([2, 2, 1]));        { 1 }
+  WriteLn(SingleNum([4, 1, 2, 1, 2])); { 4 }
+  WriteLn(SingleNum([1]));              { 1 }
+end.`,
+        exercise: {
+          question: {
+            "zh-TW": "用數學方法驗證：先對陣列排序，再計算 2 * 不重複元素總和 - 全部總和 = 答案。用迴圈實作並確認結果相同。",
+            en: "Verify using math: sort the array, compute 2 * sum(unique) - sum(all) = answer. Implement with a loop and confirm the same result.",
+          },
+          hint: {
+            "zh-TW": "排序後遍歷，相鄰不同的才加入 uniqueSum，最後 2*uniqueSum - totalSum",
+            en: "After sorting, add to uniqueSum only when adjacent differs; then 2*uniqueSum - totalSum",
+          },
+          answer: `program SingleNumber;
+function SingleNum(nums: array of Integer): Integer;
+var res, i: Integer;
+begin res:=0; for i:=0 to High(nums) do res:=res xor nums[i]; Result:=res; end;
+begin
+  WriteLn(SingleNum([2,2,1]));       { 1 }
+  WriteLn(SingleNum([4,1,2,1,2]));  { 4 }
+end.`,
+        },
+      },
     ],
   },
   {

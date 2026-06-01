@@ -1758,6 +1758,234 @@ console.log(searchInsert(nums, 7));  // 4
 console.log(searchInsert(nums, 0));  // 0`,
         },
       },
+      {
+        id: "contains-duplicate",
+        title: { "zh-TW": "#217 存在重複元素", en: "#217 Contains Duplicate" },
+        content: {
+          "zh-TW": `## LeetCode #217 — Contains Duplicate（存在重複元素）
+
+給定整數陣列，若任一元素出現至少兩次回傳 \`true\`，否則 \`false\`。
+
+**最佳解：用 Set 去重，比較長度**
+
+\`\`\`js
+return new Set(nums).size !== nums.length;
+\`\`\`
+
+一行解決，時間 O(n)、空間 O(n)。`,
+          en: `## LeetCode #217 — Contains Duplicate
+
+Return \`true\` if any element appears at least twice, \`false\` if all distinct.
+
+**Best: use a Set and compare sizes**
+
+\`\`\`js
+return new Set(nums).size !== nums.length;
+\`\`\`
+
+One-liner: O(n) time, O(n) space.`,
+        },
+        defaultCode: `function containsDuplicate(nums) {
+    return new Set(nums).size !== nums.length;
+}
+
+console.log(containsDuplicate([1, 2, 3, 1]));    // true
+console.log(containsDuplicate([1, 2, 3, 4]));    // false
+console.log(containsDuplicate([1, 1, 1, 3, 3, 4, 3, 2, 4, 2])); // true`,
+        exercise: {
+          question: {
+            "zh-TW": "不使用 Set，改用排序後檢查相鄰元素的方式實作（時間 O(n log n)、空間 O(1)）。驗證結果相同。",
+            en: "Without using a Set, sort the array and check adjacent elements (O(n log n) time, O(1) space). Verify results match.",
+          },
+          hint: {
+            "zh-TW": "先 nums.sort((a,b)=>a-b)，再 for 迴圈比較 nums[i] === nums[i+1]",
+            en: "Sort with nums.sort((a,b)=>a-b), then loop checking nums[i] === nums[i+1]",
+          },
+          answer: `function containsDuplicate(nums) {
+    nums.sort((a, b) => a - b);
+    for (let i = 0; i < nums.length - 1; i++) {
+        if (nums[i] === nums[i + 1]) return true;
+    }
+    return false;
+}
+console.log(containsDuplicate([1,2,3,1])); // true
+console.log(containsDuplicate([1,2,3,4])); // false`,
+        },
+      },
+      {
+        id: "move-zeroes",
+        title: { "zh-TW": "#283 移動零", en: "#283 Move Zeroes" },
+        content: {
+          "zh-TW": `## LeetCode #283 — Move Zeroes（移動零）
+
+原地將所有 \`0\` 移到陣列末尾，同時保持非零元素的相對順序。
+
+**雙指針法 O(n)：**
+
+\`\`\`
+insertPos 指向下一個非零元素應放的位置
+遍歷時把非零元素往前填，最後把剩餘位置填 0
+\`\`\``,
+          en: `## LeetCode #283 — Move Zeroes
+
+Move all \`0\`s to the end in-place while keeping the relative order of non-zero elements.
+
+**Two-pointer O(n):**
+
+\`\`\`
+insertPos points to where the next non-zero should go
+Fill non-zeros forward, then fill the rest with 0s
+\`\`\``,
+        },
+        defaultCode: `function moveZeroes(nums) {
+    let insertPos = 0;
+    for (const num of nums) {
+        if (num !== 0) nums[insertPos++] = num;
+    }
+    while (insertPos < nums.length) nums[insertPos++] = 0;
+    return nums;
+}
+
+console.log(moveZeroes([0, 1, 0, 3, 12])); // [1, 3, 12, 0, 0]
+console.log(moveZeroes([0, 0, 1]));         // [1, 0, 0]
+console.log(moveZeroes([1]));               // [1]`,
+        exercise: {
+          question: {
+            "zh-TW": "改用「交換」版本：遇到非零元素時，與 insertPos 位置的元素交換，這樣能減少寫入次數（原本全部填 0 的步驟可省略）。",
+            en: "Rewrite using the swap approach: when a non-zero is found, swap it with the element at insertPos. This reduces writes by eliminating the zero-fill step.",
+          },
+          hint: {
+            "zh-TW": "[nums[i], nums[insertPos]] = [nums[insertPos], nums[i]]，再 insertPos++",
+            en: "Use [nums[i], nums[insertPos]] = [nums[insertPos], nums[i]], then insertPos++",
+          },
+          answer: `function moveZeroes(nums) {
+    let insertPos = 0;
+    for (let i = 0; i < nums.length; i++) {
+        if (nums[i] !== 0) {
+            [nums[i], nums[insertPos]] = [nums[insertPos], nums[i]];
+            insertPos++;
+        }
+    }
+    return nums;
+}
+console.log(moveZeroes([0,1,0,3,12])); // [1,3,12,0,0]`,
+        },
+      },
+      {
+        id: "majority-element",
+        title: { "zh-TW": "#169 多數元素", en: "#169 Majority Element" },
+        content: {
+          "zh-TW": `## LeetCode #169 — Majority Element（多數元素）
+
+找出出現次數超過 \`⌊n/2⌋\` 的元素（保證存在）。
+
+**Boyer-Moore 投票演算法 — O(n) 時間、O(1) 空間：**
+
+\`\`\`
+維護 candidate 和 count：
+  count=0 時，更換 candidate 為當前元素
+  相同 +1，不同 -1
+\`\`\`
+
+直覺：少數派的票永遠被多數派抵消。`,
+          en: `## LeetCode #169 — Majority Element
+
+Find the element appearing more than \`⌊n/2⌋\` times (guaranteed to exist).
+
+**Boyer-Moore Voting Algorithm — O(n) time, O(1) space:**
+
+\`\`\`
+Maintain candidate and count:
+  if count=0, set candidate to current element
+  same +1, different -1
+\`\`\`
+
+Intuition: the minority vote is always cancelled out by the majority.`,
+        },
+        defaultCode: `function majorityElement(nums) {
+    let count = 0, candidate = null;
+    for (const num of nums) {
+        if (count === 0) candidate = num;
+        count += (num === candidate) ? 1 : -1;
+    }
+    return candidate;
+}
+
+console.log(majorityElement([3, 2, 3]));          // 3
+console.log(majorityElement([2, 2, 1, 1, 1, 2, 2])); // 2`,
+        exercise: {
+          question: {
+            "zh-TW": "用 Map 計算頻率的方法重寫（O(n) 時間、O(n) 空間），找到第一個 count > n/2 的元素即回傳。",
+            en: "Rewrite using a Map to count frequencies (O(n) time, O(n) space), returning as soon as an element's count exceeds n/2.",
+          },
+          hint: {
+            "zh-TW": "map.set(num, (map.get(num)||0)+1)，再檢查 map.get(num) > nums.length/2",
+            en: "map.set(num, (map.get(num)||0)+1), then check map.get(num) > nums.length/2",
+          },
+          answer: `function majorityElement(nums) {
+    const map = new Map();
+    for (const num of nums) {
+        map.set(num, (map.get(num) || 0) + 1);
+        if (map.get(num) > nums.length / 2) return num;
+    }
+}
+console.log(majorityElement([3,2,3]));  // 3`,
+        },
+      },
+      {
+        id: "single-number",
+        title: { "zh-TW": "#136 只出現一次的數字", en: "#136 Single Number" },
+        content: {
+          "zh-TW": `## LeetCode #136 — Single Number（只出現一次的數字）
+
+除了一個元素之外，其餘每個元素都出現兩次。找出那個只出現一次的元素。
+
+**XOR 技巧 — O(n) 時間、O(1) 空間：**
+
+\`\`\`
+a ^ a = 0  （相同數字 XOR 為 0）
+a ^ 0 = a  （任何數字 XOR 0 為自身）
+XOR 所有元素 → 成對的抵消，剩下唯一的
+\`\`\``,
+          en: `## LeetCode #136 — Single Number
+
+Every element appears twice except one. Find that single element.
+
+**XOR trick — O(n) time, O(1) space:**
+
+\`\`\`
+a ^ a = 0  (same number XORed = 0)
+a ^ 0 = a  (any number XOR 0 = itself)
+XOR all elements → pairs cancel out, unique one remains
+\`\`\``,
+        },
+        defaultCode: `function singleNumber(nums) {
+    return nums.reduce((acc, n) => acc ^ n, 0);
+}
+
+console.log(singleNumber([2, 2, 1]));         // 1
+console.log(singleNumber([4, 1, 2, 1, 2]));   // 4
+console.log(singleNumber([1]));               // 1`,
+        exercise: {
+          question: {
+            "zh-TW": "用 Set 實作另一種解法：遇到已在 Set 中的元素就刪除，最終 Set 中剩下的就是答案。驗證結果相同。",
+            en: "Implement an alternative using a Set: if the element is already in the Set, delete it; otherwise add it. The final Set contains the answer. Verify results match.",
+          },
+          hint: {
+            "zh-TW": "set.has(n) ? set.delete(n) : set.add(n)，最後 return [...set][0]",
+            en: "set.has(n) ? set.delete(n) : set.add(n), then return [...set][0]",
+          },
+          answer: `function singleNumber(nums) {
+    const set = new Set();
+    for (const n of nums) {
+        if (set.has(n)) set.delete(n);
+        else set.add(n);
+    }
+    return [...set][0];
+}
+console.log(singleNumber([4,1,2,1,2])); // 4`,
+        },
+      },
     ],
   },
   {

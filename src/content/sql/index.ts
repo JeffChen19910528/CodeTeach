@@ -2366,6 +2366,443 @@ ORDER BY user_id, gap_start;`,
       },
     ],
   },
+  {
+    id: "leetcode",
+    title: { "zh-TW": "LeetCode SQL 經典題", en: "LeetCode SQL Classics" },
+    lessons: [
+      {
+        id: "combine-two-tables",
+        title: { "zh-TW": "#175 合併兩張表", en: "#175 Combine Two Tables" },
+        content: {
+          "zh-TW": `## LeetCode #175 — Combine Two Tables（合併兩張表）
+
+找出所有人的姓名、城市和州別，**即使沒有地址也要列出**。
+
+**解題關鍵：LEFT JOIN**
+
+\`\`\`sql
+SELECT firstName, lastName, city, state
+FROM Person
+LEFT JOIN Address ON Person.personId = Address.personId;
+\`\`\`
+
+使用 LEFT JOIN 確保 Person 中所有人都出現，沒有地址的欄位顯示 NULL。`,
+          en: `## LeetCode #175 — Combine Two Tables
+
+Report the name, city, and state for every person, **even if they have no address**.
+
+**Key: LEFT JOIN**
+
+\`\`\`sql
+SELECT firstName, lastName, city, state
+FROM Person
+LEFT JOIN Address ON Person.personId = Address.personId;
+\`\`\`
+
+LEFT JOIN ensures every person appears; missing address columns show NULL.`,
+        },
+        defaultCode: `CREATE TABLE Person (personId INTEGER, firstName TEXT, lastName TEXT);
+CREATE TABLE Address (addressId INTEGER, personId INTEGER, city TEXT, state TEXT);
+
+INSERT INTO Person VALUES (1, 'Wang', 'Allen'), (2, 'Alice', 'Bob');
+INSERT INTO Address VALUES (1, 2, 'New York', 'NY'), (2, 3, 'Leetcode', 'CA');
+
+SELECT firstName, lastName, city, state
+FROM Person
+LEFT JOIN Address ON Person.personId = Address.personId;`,
+        exercise: {
+          question: {
+            "zh-TW": "修改查詢，只列出有地址資料的人（改用 INNER JOIN），並比較與 LEFT JOIN 的結果差異。",
+            en: "Modify the query to only list people who have address data (use INNER JOIN), and compare the difference with LEFT JOIN.",
+          },
+          hint: {
+            "zh-TW": "將 LEFT JOIN 改為 JOIN 或 INNER JOIN 即可過濾掉無地址的人",
+            en: "Change LEFT JOIN to JOIN or INNER JOIN to filter out people without an address",
+          },
+          answer: `CREATE TABLE Person (personId INTEGER, firstName TEXT, lastName TEXT);
+CREATE TABLE Address (addressId INTEGER, personId INTEGER, city TEXT, state TEXT);
+INSERT INTO Person VALUES (1, 'Wang', 'Allen'), (2, 'Alice', 'Bob');
+INSERT INTO Address VALUES (1, 2, 'New York', 'NY'), (2, 3, 'Leetcode', 'CA');
+
+-- INNER JOIN: 只列出有地址的人
+SELECT firstName, lastName, city, state
+FROM Person
+INNER JOIN Address ON Person.personId = Address.personId;`,
+        },
+      },
+      {
+        id: "employees-earn-more",
+        title: { "zh-TW": "#181 薪資超過主管的員工", en: "#181 Employees Earning More Than Managers" },
+        content: {
+          "zh-TW": `## LeetCode #181 — Employees Earning More Than Their Managers
+
+找出所有薪資高於其直屬主管的員工姓名。
+
+**解題關鍵：Self JOIN（自我連結）**
+
+\`\`\`sql
+SELECT e.name AS Employee
+FROM Employee e
+JOIN Employee m ON e.managerId = m.id
+WHERE e.salary > m.salary;
+\`\`\`
+
+將同一張表 JOIN 兩次，\`e\` 代表員工，\`m\` 代表其主管。`,
+          en: `## LeetCode #181 — Employees Earning More Than Their Managers
+
+Find all employees who earn more than their direct manager.
+
+**Key: Self JOIN**
+
+\`\`\`sql
+SELECT e.name AS Employee
+FROM Employee e
+JOIN Employee m ON e.managerId = m.id
+WHERE e.salary > m.salary;
+\`\`\`
+
+Join the same table twice — \`e\` for employee, \`m\` for their manager.`,
+        },
+        defaultCode: `CREATE TABLE Employee (
+  id INTEGER, name TEXT, salary INTEGER, managerId INTEGER
+);
+
+INSERT INTO Employee VALUES
+  (1, 'Joe',   70000, 3),
+  (2, 'Henry', 80000, 4),
+  (3, 'Sam',   60000, NULL),
+  (4, 'Max',   90000, NULL);
+
+SELECT e.name AS Employee
+FROM Employee e
+JOIN Employee m ON e.managerId = m.id
+WHERE e.salary > m.salary;`,
+        exercise: {
+          question: {
+            "zh-TW": "擴充查詢：同時列出主管姓名與薪資差距。預期結果包含欄位 Employee、Manager、SalaryDiff。",
+            en: "Extend the query to also show the manager's name and the salary difference. Expected columns: Employee, Manager, SalaryDiff.",
+          },
+          hint: {
+            "zh-TW": "在 SELECT 加上 m.name AS Manager, (e.salary - m.salary) AS SalaryDiff",
+            en: "Add m.name AS Manager, (e.salary - m.salary) AS SalaryDiff to SELECT",
+          },
+          answer: `CREATE TABLE Employee (id INTEGER, name TEXT, salary INTEGER, managerId INTEGER);
+INSERT INTO Employee VALUES
+  (1,'Joe',70000,3),(2,'Henry',80000,4),(3,'Sam',60000,NULL),(4,'Max',90000,NULL);
+
+SELECT e.name AS Employee, m.name AS Manager,
+       (e.salary - m.salary) AS SalaryDiff
+FROM Employee e
+JOIN Employee m ON e.managerId = m.id
+WHERE e.salary > m.salary;`,
+        },
+      },
+      {
+        id: "customers-no-orders",
+        title: { "zh-TW": "#183 從不下訂單的客戶", en: "#183 Customers Who Never Order" },
+        content: {
+          "zh-TW": `## LeetCode #183 — Customers Who Never Order
+
+找出從未下過任何訂單的客戶姓名。
+
+**兩種常見解法：**
+
+1. **NOT IN 子查詢**（簡潔直觀）：
+\`\`\`sql
+SELECT name AS Customers
+FROM Customers
+WHERE id NOT IN (SELECT customerId FROM Orders);
+\`\`\`
+
+2. **LEFT JOIN + IS NULL**（效能通常更好）：
+\`\`\`sql
+SELECT c.name AS Customers
+FROM Customers c
+LEFT JOIN Orders o ON c.id = o.customerId
+WHERE o.id IS NULL;
+\`\`\``,
+          en: `## LeetCode #183 — Customers Who Never Order
+
+Find all customers who have never placed any order.
+
+**Two common approaches:**
+
+1. **NOT IN subquery** (simple and readable):
+\`\`\`sql
+SELECT name AS Customers FROM Customers
+WHERE id NOT IN (SELECT customerId FROM Orders);
+\`\`\`
+
+2. **LEFT JOIN + IS NULL** (often better performance):
+\`\`\`sql
+SELECT c.name AS Customers
+FROM Customers c LEFT JOIN Orders o ON c.id = o.customerId
+WHERE o.id IS NULL;
+\`\`\``,
+        },
+        defaultCode: `CREATE TABLE Customers (id INTEGER, name TEXT);
+CREATE TABLE Orders   (id INTEGER, customerId INTEGER);
+
+INSERT INTO Customers VALUES (1,'Joe'),(2,'Henry'),(3,'Sam'),(4,'Max');
+INSERT INTO Orders    VALUES (1, 3),(2, 1);
+
+-- NOT IN 解法
+SELECT name AS Customers
+FROM Customers
+WHERE id NOT IN (SELECT customerId FROM Orders);`,
+        exercise: {
+          question: {
+            "zh-TW": "改用 LEFT JOIN + IS NULL 的方式重寫相同查詢，驗證兩種方法回傳相同結果（Henry 和 Max）。",
+            en: "Rewrite the same query using LEFT JOIN + IS NULL, and verify both methods return the same result (Henry and Max).",
+          },
+          hint: {
+            "zh-TW": "LEFT JOIN Orders o ON c.id = o.customerId，再 WHERE o.id IS NULL",
+            en: "LEFT JOIN Orders o ON c.id = o.customerId, then WHERE o.id IS NULL",
+          },
+          answer: `CREATE TABLE Customers (id INTEGER, name TEXT);
+CREATE TABLE Orders   (id INTEGER, customerId INTEGER);
+INSERT INTO Customers VALUES (1,'Joe'),(2,'Henry'),(3,'Sam'),(4,'Max');
+INSERT INTO Orders    VALUES (1,3),(2,1);
+
+SELECT c.name AS Customers
+FROM Customers c
+LEFT JOIN Orders o ON c.id = o.customerId
+WHERE o.id IS NULL;`,
+        },
+      },
+      {
+        id: "rank-scores",
+        title: { "zh-TW": "#178 分數排名", en: "#178 Rank Scores" },
+        content: {
+          "zh-TW": `## LeetCode #178 — Rank Scores（分數排名）
+
+對分數表進行排名，相同分數並列，名次不跳號（Dense Rank）。
+
+**解法：DENSE_RANK() 視窗函式**
+
+\`\`\`sql
+SELECT score,
+       DENSE_RANK() OVER (ORDER BY score DESC) AS rank
+FROM Scores
+ORDER BY score DESC;
+\`\`\`
+
+| 函式 | 行為 |
+|------|------|
+| \`RANK()\` | 並列後跳號（1,1,3） |
+| \`DENSE_RANK()\` | 並列不跳號（1,1,2） |
+| \`ROW_NUMBER()\` | 即使並列也唯一編號 |`,
+          en: `## LeetCode #178 — Rank Scores
+
+Rank scores with ties sharing the same rank and no gaps (Dense Rank).
+
+**Solution: DENSE_RANK() window function**
+
+\`\`\`sql
+SELECT score,
+       DENSE_RANK() OVER (ORDER BY score DESC) AS rank
+FROM Scores ORDER BY score DESC;
+\`\`\`
+
+| Function | Behavior |
+|----------|----------|
+| \`RANK()\` | Ties skip numbers (1,1,3) |
+| \`DENSE_RANK()\` | Ties no skip (1,1,2) |
+| \`ROW_NUMBER()\` | Always unique, even on ties |`,
+        },
+        defaultCode: `CREATE TABLE Scores (id INTEGER, score REAL);
+
+INSERT INTO Scores VALUES
+  (1, 3.50), (2, 3.65), (3, 4.00),
+  (4, 3.85), (5, 4.00), (6, 3.65);
+
+SELECT score,
+       DENSE_RANK() OVER (ORDER BY score DESC) AS rank
+FROM Scores
+ORDER BY score DESC;`,
+        exercise: {
+          question: {
+            "zh-TW": "修改查詢，同時顯示 RANK()、DENSE_RANK() 和 ROW_NUMBER() 三個欄位，觀察並列時三者的差異。",
+            en: "Modify the query to show RANK(), DENSE_RANK(), and ROW_NUMBER() side by side, observing how they differ on ties.",
+          },
+          hint: {
+            "zh-TW": "在 SELECT 加上三個視窗函式，都用 ORDER BY score DESC",
+            en: "Add all three window functions in SELECT, each with ORDER BY score DESC",
+          },
+          answer: `CREATE TABLE Scores (id INTEGER, score REAL);
+INSERT INTO Scores VALUES (1,3.50),(2,3.65),(3,4.00),(4,3.85),(5,4.00),(6,3.65);
+
+SELECT score,
+       RANK()       OVER (ORDER BY score DESC) AS rank_with_gap,
+       DENSE_RANK() OVER (ORDER BY score DESC) AS dense_rank,
+       ROW_NUMBER() OVER (ORDER BY score DESC) AS row_num
+FROM Scores
+ORDER BY score DESC;`,
+        },
+      },
+      {
+        id: "department-highest-salary",
+        title: { "zh-TW": "#184 部門最高薪", en: "#184 Department Highest Salary" },
+        content: {
+          "zh-TW": `## LeetCode #184 — Department Highest Salary（部門最高薪）
+
+找出每個部門薪資最高的員工（可能有多人並列）。
+
+**解法：子查詢取最大值後 JOIN**
+
+\`\`\`sql
+SELECT d.name AS Department, e.name AS Employee, e.salary AS Salary
+FROM Employee e
+JOIN Department d ON e.departmentId = d.id
+JOIN (
+    SELECT departmentId, MAX(salary) AS maxSalary
+    FROM Employee GROUP BY departmentId
+) m ON e.departmentId = m.departmentId AND e.salary = m.maxSalary;
+\`\`\``,
+          en: `## LeetCode #184 — Department Highest Salary
+
+Find employees with the highest salary in each department (may be ties).
+
+**Solution: subquery for max salary, then JOIN**
+
+\`\`\`sql
+SELECT d.name AS Department, e.name AS Employee, e.salary AS Salary
+FROM Employee e
+JOIN Department d ON e.departmentId = d.id
+JOIN (
+    SELECT departmentId, MAX(salary) AS maxSalary
+    FROM Employee GROUP BY departmentId
+) m ON e.departmentId = m.departmentId AND e.salary = m.maxSalary;
+\`\`\``,
+        },
+        defaultCode: `CREATE TABLE Employee (id INTEGER, name TEXT, salary INTEGER, departmentId INTEGER);
+CREATE TABLE Department (id INTEGER, name TEXT);
+
+INSERT INTO Employee VALUES
+  (1,'Joe',  70000, 1), (2,'Jim',  90000, 1),
+  (3,'Henry',80000, 2), (4,'Sam',  60000, 2),
+  (5,'Max',  90000, 1);
+INSERT INTO Department VALUES (1,'IT'),(2,'Sales');
+
+SELECT d.name AS Department, e.name AS Employee, e.salary AS Salary
+FROM Employee e
+JOIN Department d ON e.departmentId = d.id
+JOIN (
+    SELECT departmentId, MAX(salary) AS maxSalary
+    FROM Employee GROUP BY departmentId
+) m ON e.departmentId = m.departmentId AND e.salary = m.maxSalary
+ORDER BY Department, Salary DESC;`,
+        exercise: {
+          question: {
+            "zh-TW": "改用視窗函式 RANK() 重寫，找出每個部門薪資前兩名的員工（Top-2 per department）。",
+            en: "Rewrite using the RANK() window function to find the top 2 salary earners in each department.",
+          },
+          hint: {
+            "zh-TW": "用 RANK() OVER (PARTITION BY departmentId ORDER BY salary DESC)，再在外層 WHERE rk <= 2",
+            en: "Use RANK() OVER (PARTITION BY departmentId ORDER BY salary DESC), then filter WHERE rk <= 2 in the outer query",
+          },
+          answer: `CREATE TABLE Employee (id INTEGER, name TEXT, salary INTEGER, departmentId INTEGER);
+CREATE TABLE Department (id INTEGER, name TEXT);
+INSERT INTO Employee VALUES (1,'Joe',70000,1),(2,'Jim',90000,1),(3,'Henry',80000,2),(4,'Sam',60000,2),(5,'Max',90000,1);
+INSERT INTO Department VALUES (1,'IT'),(2,'Sales');
+
+SELECT d.name AS Department, e.name AS Employee, e.salary, e.rk AS Rank
+FROM (
+    SELECT *, RANK() OVER (PARTITION BY departmentId ORDER BY salary DESC) AS rk
+    FROM Employee
+) e
+JOIN Department d ON e.departmentId = d.id
+WHERE e.rk <= 2
+ORDER BY Department, Rank;`,
+        },
+      },
+      {
+        id: "rising-temperature",
+        title: { "zh-TW": "#197 溫度上升", en: "#197 Rising Temperature" },
+        content: {
+          "zh-TW": `## LeetCode #197 — Rising Temperature（溫度上升）
+
+找出所有比**前一天**溫度更高的日期。
+
+**解法 1：Self JOIN + DATE 函式**
+
+\`\`\`sql
+SELECT w1.id
+FROM Weather w1
+JOIN Weather w2
+  ON date(w1.recordDate) = date(w2.recordDate, '+1 day')
+WHERE w1.temperature > w2.temperature;
+\`\`\`
+
+**解法 2：LAG() 視窗函式（SQLite 3.25+）**
+
+\`\`\`sql
+SELECT id FROM (
+  SELECT id,
+         temperature,
+         LAG(temperature) OVER (ORDER BY recordDate) AS prevTemp
+  FROM Weather
+)
+WHERE temperature > prevTemp;
+\`\`\``,
+          en: `## LeetCode #197 — Rising Temperature
+
+Find all dates where the temperature is higher than the **previous day**.
+
+**Approach 1: Self JOIN + DATE function**
+
+\`\`\`sql
+SELECT w1.id FROM Weather w1
+JOIN Weather w2 ON date(w1.recordDate) = date(w2.recordDate, '+1 day')
+WHERE w1.temperature > w2.temperature;
+\`\`\`
+
+**Approach 2: LAG() window function (SQLite 3.25+)**
+
+\`\`\`sql
+SELECT id FROM (
+  SELECT id, temperature,
+         LAG(temperature) OVER (ORDER BY recordDate) AS prevTemp
+  FROM Weather
+) WHERE temperature > prevTemp;
+\`\`\``,
+        },
+        defaultCode: `CREATE TABLE Weather (id INTEGER, recordDate TEXT, temperature INTEGER);
+
+INSERT INTO Weather VALUES
+  (1, '2015-01-01', 10),
+  (2, '2015-01-02', 25),
+  (3, '2015-01-03', 20),
+  (4, '2015-01-04', 30);
+
+-- LAG 視窗函式解法
+SELECT id FROM (
+  SELECT id,
+         temperature,
+         LAG(temperature) OVER (ORDER BY recordDate) AS prevTemp
+  FROM Weather
+)
+WHERE temperature > prevTemp;`,
+        exercise: {
+          question: {
+            "zh-TW": "改用 Self JOIN 方式重寫相同查詢，並在結果中同時顯示日期、當天溫度與前一天溫度（三個欄位）。",
+            en: "Rewrite using Self JOIN, and include the date, today's temperature, and yesterday's temperature in the result (three columns).",
+          },
+          hint: {
+            "zh-TW": "JOIN Weather w2 ON date(w1.recordDate) = date(w2.recordDate, '+1 day')，然後 SELECT w1.recordDate, w1.temperature, w2.temperature",
+            en: "JOIN on date(w1.recordDate) = date(w2.recordDate, '+1 day'), then SELECT w1.recordDate, w1.temperature, w2.temperature",
+          },
+          answer: `CREATE TABLE Weather (id INTEGER, recordDate TEXT, temperature INTEGER);
+INSERT INTO Weather VALUES (1,'2015-01-01',10),(2,'2015-01-02',25),(3,'2015-01-03',20),(4,'2015-01-04',30);
+
+SELECT w1.id, w1.recordDate AS today, w1.temperature AS todayTemp, w2.temperature AS yesterdayTemp
+FROM Weather w1
+JOIN Weather w2 ON date(w1.recordDate) = date(w2.recordDate, '+1 day')
+WHERE w1.temperature > w2.temperature;`,
+        },
+      },
+    ],
+  },
 ];
 
 export default chapters;

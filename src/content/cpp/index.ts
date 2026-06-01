@@ -1539,6 +1539,326 @@ int main() {
 }`,
         },
       },
+      {
+        id: "contains-duplicate",
+        title: { "zh-TW": "#217 存在重複元素", en: "#217 Contains Duplicate" },
+        content: {
+          "zh-TW": `## LeetCode #217 — Contains Duplicate（存在重複元素）
+
+給定整數陣列，若任一元素出現至少兩次回傳 \`true\`，否則 \`false\`。
+
+**unordered_set 一行解：**
+
+\`\`\`cpp
+return unordered_set<int>(nums.begin(), nums.end()).size() != nums.size();
+\`\`\`
+
+早期退出版（更省記憶體）：
+
+\`\`\`cpp
+unordered_set<int> seen;
+for (int n : nums)
+    if (!seen.insert(n).second) return true;
+return false;
+\`\`\`
+
+\`insert()\` 回傳 pair，second 為 false 表示已存在。`,
+          en: `## LeetCode #217 — Contains Duplicate
+
+Return \`true\` if any value appears at least twice.
+
+**unordered_set one-liner:**
+
+\`\`\`cpp
+return unordered_set<int>(nums.begin(), nums.end()).size() != nums.size();
+\`\`\`
+
+Early-exit (less memory):
+
+\`\`\`cpp
+unordered_set<int> seen;
+for (int n : nums)
+    if (!seen.insert(n).second) return true;
+return false;
+\`\`\`
+
+\`insert()\` returns a pair; second is false if already present.`,
+        },
+        defaultCode: `#include <iostream>
+#include <vector>
+#include <unordered_set>
+using namespace std;
+
+bool containsDuplicate(vector<int>& nums) {
+    unordered_set<int> seen;
+    for (int n : nums) {
+        if (!seen.insert(n).second) return true;
+    }
+    return false;
+}
+
+int main() {
+    vector<int> a = {1, 2, 3, 1};
+    vector<int> b = {1, 2, 3, 4};
+    cout << boolalpha;
+    cout << containsDuplicate(a) << "\\n"; // true
+    cout << containsDuplicate(b) << "\\n"; // false
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "改用排序後檢查相鄰元素的方法（sort + adjacent_find），不使用額外空間。",
+            en: "Rewrite using sort + adjacent_find to check adjacent elements, using O(1) extra space.",
+          },
+          hint: {
+            "zh-TW": "sort(nums.begin(), nums.end())，再用 adjacent_find(nums.begin(), nums.end()) != nums.end()",
+            en: "sort(nums.begin(), nums.end()), then adjacent_find(nums.begin(), nums.end()) != nums.end()",
+          },
+          answer: `#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+bool containsDuplicate(vector<int>& nums) {
+    sort(nums.begin(), nums.end());
+    return adjacent_find(nums.begin(), nums.end()) != nums.end();
+}
+int main() {
+    vector<int> a={1,2,3,1}, b={1,2,3,4};
+    cout << boolalpha << containsDuplicate(a) << "\\n"; // true
+    cout << containsDuplicate(b) << "\\n"; // false
+}`,
+        },
+      },
+      {
+        id: "move-zeroes",
+        title: { "zh-TW": "#283 移動零", en: "#283 Move Zeroes" },
+        content: {
+          "zh-TW": `## LeetCode #283 — Move Zeroes（移動零）
+
+原地將所有 \`0\` 移到陣列末尾，保持非零元素相對順序。
+
+**STL 解法：stable_partition**
+
+\`\`\`cpp
+stable_partition(nums.begin(), nums.end(), [](int n){ return n != 0; });
+\`\`\`
+
+或手動雙指針：
+
+\`\`\`cpp
+int pos = 0;
+for (int n : nums) if (n != 0) nums[pos++] = n;
+fill(nums.begin() + pos, nums.end(), 0);
+\`\`\``,
+          en: `## LeetCode #283 — Move Zeroes
+
+Move all \`0\`s to the end in-place while maintaining relative order of non-zeros.
+
+**STL solution: stable_partition**
+
+\`\`\`cpp
+stable_partition(nums.begin(), nums.end(), [](int n){ return n != 0; });
+\`\`\`
+
+Or manual two-pointer:
+
+\`\`\`cpp
+int pos = 0;
+for (int n : nums) if (n != 0) nums[pos++] = n;
+fill(nums.begin() + pos, nums.end(), 0);
+\`\`\``,
+        },
+        defaultCode: `#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+void moveZeroes(vector<int>& nums) {
+    int pos = 0;
+    for (int n : nums) if (n != 0) nums[pos++] = n;
+    fill(nums.begin() + pos, nums.end(), 0);
+}
+
+int main() {
+    vector<int> a = {0, 1, 0, 3, 12};
+    moveZeroes(a);
+    for (int n : a) cout << n << " "; // 1 3 12 0 0
+    cout << "\\n";
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "改用 stable_partition（STL 演算法）一行完成，並驗證輸出相同。",
+            en: "Rewrite using stable_partition (STL algorithm) in one line, and verify the same output.",
+          },
+          hint: {
+            "zh-TW": "stable_partition(nums.begin(), nums.end(), [](int n){ return n != 0; })",
+            en: "stable_partition(nums.begin(), nums.end(), [](int n){ return n != 0; })",
+          },
+          answer: `#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+void moveZeroes(vector<int>& nums) {
+    stable_partition(nums.begin(), nums.end(), [](int n){ return n != 0; });
+}
+int main() {
+    vector<int> a = {0,1,0,3,12};
+    moveZeroes(a);
+    for (int n : a) cout << n << " "; // 1 3 12 0 0
+    cout << "\\n";
+}`,
+        },
+      },
+      {
+        id: "majority-element",
+        title: { "zh-TW": "#169 多數元素", en: "#169 Majority Element" },
+        content: {
+          "zh-TW": `## LeetCode #169 — Majority Element（多數元素）
+
+找出出現次數超過 \`⌊n/2⌋\` 的元素（保證存在）。
+
+**Boyer-Moore 投票演算法 — O(n) 時間、O(1) 空間：**
+
+\`\`\`cpp
+int count = 0, candidate = 0;
+for (int n : nums) {
+    if (count == 0) candidate = n;
+    count += (n == candidate) ? 1 : -1;
+}
+return candidate;
+\`\`\``,
+          en: `## LeetCode #169 — Majority Element
+
+Find the element appearing more than \`⌊n/2⌋\` times (guaranteed to exist).
+
+**Boyer-Moore Voting Algorithm — O(n) time, O(1) space:**
+
+\`\`\`cpp
+int count = 0, candidate = 0;
+for (int n : nums) {
+    if (count == 0) candidate = n;
+    count += (n == candidate) ? 1 : -1;
+}
+return candidate;
+\`\`\``,
+        },
+        defaultCode: `#include <iostream>
+#include <vector>
+using namespace std;
+
+int majorityElement(vector<int>& nums) {
+    int count = 0, candidate = 0;
+    for (int n : nums) {
+        if (count == 0) candidate = n;
+        count += (n == candidate) ? 1 : -1;
+    }
+    return candidate;
+}
+
+int main() {
+    vector<int> a = {3, 2, 3};
+    vector<int> b = {2, 2, 1, 1, 1, 2, 2};
+    cout << majorityElement(a) << "\\n"; // 3
+    cout << majorityElement(b) << "\\n"; // 2
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "用 unordered_map 計算每個元素的頻率，找到超過 n/2 的那個。比較與 Boyer-Moore 的空間複雜度。",
+            en: "Use an unordered_map to count frequencies, returning the element exceeding n/2. Compare space complexity with Boyer-Moore.",
+          },
+          hint: {
+            "zh-TW": "freq[n]++，若 freq[n] > nums.size()/2 就 return n",
+            en: "freq[n]++, if freq[n] > nums.size()/2 return n",
+          },
+          answer: `#include <iostream>
+#include <vector>
+#include <unordered_map>
+using namespace std;
+int majorityElement(vector<int>& nums) {
+    unordered_map<int,int> freq;
+    for (int n : nums)
+        if (++freq[n] > (int)nums.size()/2) return n;
+    return -1;
+}
+int main() {
+    vector<int> a={3,2,3}, b={2,2,1,1,1,2,2};
+    cout << majorityElement(a) << "\\n"; // 3
+    cout << majorityElement(b) << "\\n"; // 2
+}`,
+        },
+      },
+      {
+        id: "single-number",
+        title: { "zh-TW": "#136 只出現一次的數字", en: "#136 Single Number" },
+        content: {
+          "zh-TW": `## LeetCode #136 — Single Number（只出現一次的數字）
+
+除了一個元素之外，其餘每個元素都出現兩次，找出那個元素。
+
+**XOR + accumulate — O(n) 時間、O(1) 空間：**
+
+\`\`\`cpp
+#include <numeric>
+return accumulate(nums.begin(), nums.end(), 0, bit_xor<int>());
+\`\`\`
+
+原理：\`a ^ a = 0\`，成對的數互相抵消，唯一的數留下。`,
+          en: `## LeetCode #136 — Single Number
+
+Every element appears twice except one. Find it.
+
+**XOR + accumulate — O(n) time, O(1) space:**
+
+\`\`\`cpp
+#include <numeric>
+return accumulate(nums.begin(), nums.end(), 0, bit_xor<int>());
+\`\`\`
+
+Principle: \`a ^ a = 0\`; pairs cancel, the unique element remains.`,
+        },
+        defaultCode: `#include <iostream>
+#include <vector>
+#include <numeric>
+#include <functional>
+using namespace std;
+
+int singleNumber(vector<int>& nums) {
+    return accumulate(nums.begin(), nums.end(), 0, bit_xor<int>());
+}
+
+int main() {
+    vector<int> a = {2, 2, 1};
+    vector<int> b = {4, 1, 2, 1, 2};
+    cout << singleNumber(a) << "\\n"; // 1
+    cout << singleNumber(b) << "\\n"; // 4
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "用 for 迴圈搭配 XOR 運算改寫（不用 accumulate），結果應相同。",
+            en: "Rewrite using a for loop with XOR (without accumulate), producing the same result.",
+          },
+          hint: {
+            "zh-TW": "int res = 0; for (int n : nums) res ^= n; return res;",
+            en: "int res = 0; for (int n : nums) res ^= n; return res;",
+          },
+          answer: `#include <iostream>
+#include <vector>
+using namespace std;
+int singleNumber(vector<int>& nums) {
+    int res = 0;
+    for (int n : nums) res ^= n;
+    return res;
+}
+int main() {
+    vector<int> a={2,2,1}, b={4,1,2,1,2};
+    cout << singleNumber(a) << "\\n"; // 1
+    cout << singleNumber(b) << "\\n"; // 4
+}`,
+        },
+      },
     ],
   },
   {

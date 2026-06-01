@@ -1464,6 +1464,289 @@ class Main {
 }`,
         },
       },
+      {
+        id: "contains-duplicate",
+        title: { "zh-TW": "#217 存在重複元素", en: "#217 Contains Duplicate" },
+        content: {
+          "zh-TW": `## LeetCode #217 — Contains Duplicate（存在重複元素）
+
+給定整數陣列，若任一元素出現至少兩次回傳 \`true\`，否則 \`false\`。
+
+**LINQ 一行解：**
+
+\`\`\`csharp
+return nums.Length != nums.Distinct().Count();
+\`\`\`
+
+HashSet 早期退出版：
+
+\`\`\`csharp
+var seen = new HashSet<int>();
+foreach (var n in nums)
+    if (!seen.Add(n)) return true;
+return false;
+\`\`\`
+
+\`HashSet.Add()\` 若元素已存在回傳 \`false\`。`,
+          en: `## LeetCode #217 — Contains Duplicate
+
+Return \`true\` if any element appears at least twice.
+
+**LINQ one-liner:**
+
+\`\`\`csharp
+return nums.Length != nums.Distinct().Count();
+\`\`\`
+
+HashSet early-exit:
+
+\`\`\`csharp
+var seen = new HashSet<int>();
+foreach (var n in nums)
+    if (!seen.Add(n)) return true;
+return false;
+\`\`\`
+
+\`HashSet.Add()\` returns \`false\` if element already exists.`,
+        },
+        defaultCode: `using System;
+using System.Collections.Generic;
+
+class Solution {
+    public static bool ContainsDuplicate(int[] nums) {
+        var seen = new HashSet<int>();
+        foreach (var n in nums)
+            if (!seen.Add(n)) return true;
+        return false;
+    }
+    static void Main() {
+        Console.WriteLine(ContainsDuplicate(new[]{1,2,3,1})); // True
+        Console.WriteLine(ContainsDuplicate(new[]{1,2,3,4})); // False
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "改用 LINQ 的 Distinct().Count() 方式實作，並比較兩種方法的可讀性與效能差異。",
+            en: "Rewrite using LINQ's Distinct().Count() approach and compare readability and performance with the HashSet version.",
+          },
+          hint: {
+            "zh-TW": "return nums.Length != nums.Distinct().Count(); 需要 using System.Linq;",
+            en: "return nums.Length != nums.Distinct().Count(); requires using System.Linq;",
+          },
+          answer: `using System;
+using System.Linq;
+class Solution {
+    public static bool ContainsDuplicate(int[] nums) =>
+        nums.Length != nums.Distinct().Count();
+    static void Main() {
+        Console.WriteLine(ContainsDuplicate(new[]{1,2,3,1})); // True
+        Console.WriteLine(ContainsDuplicate(new[]{1,2,3,4})); // False
+    }
+}`,
+        },
+      },
+      {
+        id: "move-zeroes",
+        title: { "zh-TW": "#283 移動零", en: "#283 Move Zeroes" },
+        content: {
+          "zh-TW": `## LeetCode #283 — Move Zeroes（移動零）
+
+原地將所有 \`0\` 移到陣列末尾，保持非零元素相對順序。
+
+**雙指針（two-pointer）法：**
+
+\`\`\`csharp
+int pos = 0;
+foreach (var n in nums)
+    if (n != 0) nums[pos++] = n;
+while (pos < nums.Length) nums[pos++] = 0;
+\`\`\``,
+          en: `## LeetCode #283 — Move Zeroes
+
+Move all \`0\`s to the end in-place while maintaining relative order.
+
+**Two-pointer approach:**
+
+\`\`\`csharp
+int pos = 0;
+foreach (var n in nums)
+    if (n != 0) nums[pos++] = n;
+while (pos < nums.Length) nums[pos++] = 0;
+\`\`\``,
+        },
+        defaultCode: `using System;
+
+class Solution {
+    public static void MoveZeroes(int[] nums) {
+        int pos = 0;
+        foreach (var n in nums)
+            if (n != 0) nums[pos++] = n;
+        while (pos < nums.Length) nums[pos++] = 0;
+    }
+    static void Main() {
+        int[] a = {0, 1, 0, 3, 12};
+        MoveZeroes(a);
+        Console.WriteLine(string.Join(" ", a)); // 1 3 12 0 0
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "改用 Array.Sort 搭配穩定排序的概念：先把非零元素分離，再拼上零陣列（Array.Copy 或 LINQ）。",
+            en: "Rewrite by separating non-zero elements and concatenating zeros using Array.Copy or LINQ.",
+          },
+          hint: {
+            "zh-TW": "var nonZero = nums.Where(n => n != 0).ToArray(); Array.Copy(nonZero, nums, nonZero.Length);",
+            en: "var nonZero = nums.Where(n => n != 0).ToArray(); Array.Copy(nonZero, nums, nonZero.Length);",
+          },
+          answer: `using System;
+using System.Linq;
+class Solution {
+    public static void MoveZeroes(int[] nums) {
+        var nonZero = nums.Where(n => n != 0).ToArray();
+        Array.Copy(nonZero, nums, nonZero.Length);
+        for (int i = nonZero.Length; i < nums.Length; i++) nums[i] = 0;
+    }
+    static void Main() {
+        int[] a = {0,1,0,3,12};
+        MoveZeroes(a);
+        Console.WriteLine(string.Join(" ", a)); // 1 3 12 0 0
+    }
+}`,
+        },
+      },
+      {
+        id: "majority-element",
+        title: { "zh-TW": "#169 多數元素", en: "#169 Majority Element" },
+        content: {
+          "zh-TW": `## LeetCode #169 — Majority Element（多數元素）
+
+找出出現次數超過 \`⌊n/2⌋\` 的元素（保證存在）。
+
+**Boyer-Moore 投票演算法 — O(n) 時間、O(1) 空間：**
+
+\`\`\`csharp
+int count = 0, candidate = 0;
+foreach (var n in nums) {
+    if (count == 0) candidate = n;
+    count += (n == candidate) ? 1 : -1;
+}
+return candidate;
+\`\`\``,
+          en: `## LeetCode #169 — Majority Element
+
+Find the element appearing more than \`⌊n/2⌋\` times.
+
+**Boyer-Moore Voting Algorithm — O(n) time, O(1) space:**
+
+\`\`\`csharp
+int count = 0, candidate = 0;
+foreach (var n in nums) {
+    if (count == 0) candidate = n;
+    count += (n == candidate) ? 1 : -1;
+}
+return candidate;
+\`\`\``,
+        },
+        defaultCode: `using System;
+
+class Solution {
+    public static int MajorityElement(int[] nums) {
+        int count = 0, candidate = 0;
+        foreach (var n in nums) {
+            if (count == 0) candidate = n;
+            count += (n == candidate) ? 1 : -1;
+        }
+        return candidate;
+    }
+    static void Main() {
+        Console.WriteLine(MajorityElement(new[]{3,2,3}));          // 3
+        Console.WriteLine(MajorityElement(new[]{2,2,1,1,1,2,2})); // 2
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "用 LINQ 的 GroupBy + MaxBy 方式重寫（找出出現次數最多的群組）。",
+            en: "Rewrite using LINQ's GroupBy + MaxBy to find the group with the most occurrences.",
+          },
+          hint: {
+            "zh-TW": "nums.GroupBy(n => n).MaxBy(g => g.Count()).Key",
+            en: "nums.GroupBy(n => n).MaxBy(g => g.Count()).Key",
+          },
+          answer: `using System;
+using System.Linq;
+class Solution {
+    public static int MajorityElement(int[] nums) =>
+        nums.GroupBy(n => n).MaxBy(g => g.Count())!.Key;
+    static void Main() {
+        Console.WriteLine(MajorityElement(new[]{3,2,3}));          // 3
+        Console.WriteLine(MajorityElement(new[]{2,2,1,1,1,2,2})); // 2
+    }
+}`,
+        },
+      },
+      {
+        id: "single-number",
+        title: { "zh-TW": "#136 只出現一次的數字", en: "#136 Single Number" },
+        content: {
+          "zh-TW": `## LeetCode #136 — Single Number（只出現一次的數字）
+
+除了一個元素之外，其餘每個元素都出現兩次，找出那個元素。
+
+**LINQ Aggregate XOR — O(n) 時間、O(1) 空間：**
+
+\`\`\`csharp
+return nums.Aggregate(0, (acc, n) => acc ^ n);
+\`\`\`
+
+原理：\`a ^ a = 0\`，\`a ^ 0 = a\`，成對的數互相抵消。`,
+          en: `## LeetCode #136 — Single Number
+
+Every element appears twice except one. Find it.
+
+**LINQ Aggregate XOR — O(n) time, O(1) space:**
+
+\`\`\`csharp
+return nums.Aggregate(0, (acc, n) => acc ^ n);
+\`\`\`
+
+Principle: \`a ^ a = 0\`, \`a ^ 0 = a\`; pairs cancel, unique remains.`,
+        },
+        defaultCode: `using System;
+using System.Linq;
+
+class Solution {
+    public static int SingleNumber(int[] nums) =>
+        nums.Aggregate(0, (acc, n) => acc ^ n);
+
+    static void Main() {
+        Console.WriteLine(SingleNumber(new[]{2, 2, 1}));       // 1
+        Console.WriteLine(SingleNumber(new[]{4, 1, 2, 1, 2})); // 4
+        Console.WriteLine(SingleNumber(new[]{1}));             // 1
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "用 foreach 迴圈搭配 XOR 運算改寫，不使用 LINQ，並確認結果相同。",
+            en: "Rewrite using a foreach loop with XOR (no LINQ), and verify the same result.",
+          },
+          hint: {
+            "zh-TW": "int res = 0; foreach (var n in nums) res ^= n; return res;",
+            en: "int res = 0; foreach (var n in nums) res ^= n; return res;",
+          },
+          answer: `using System;
+class Solution {
+    public static int SingleNumber(int[] nums) {
+        int res = 0;
+        foreach (var n in nums) res ^= n;
+        return res;
+    }
+    static void Main() {
+        Console.WriteLine(SingleNumber(new[]{2,2,1}));      // 1
+        Console.WriteLine(SingleNumber(new[]{4,1,2,1,2}));  // 4
+    }
+}`,
+        },
+      },
     ],
   },
   {
