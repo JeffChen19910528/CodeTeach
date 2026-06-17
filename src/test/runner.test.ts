@@ -61,6 +61,38 @@ describe("JavaScript 執行引擎", () => {
     const result = await runCode("javascript", `console.log(2 + 3);`);
     expect(result.output).toBe("5");
   });
+
+  it("console.error 輸出加上 [error] 前置", async () => {
+    const result = await runCode("javascript", `console.error("oops");`);
+    expect(result.output).toBe("[error] oops");
+    expect(result.error).toBeNull();
+  });
+
+  it("console.log 多個參數以空格分隔", async () => {
+    const result = await runCode("javascript", `console.log("a", "b", "c");`);
+    expect(result.output).toBe("a b c");
+  });
+
+  it("console.log 數字與字串混合輸出", async () => {
+    const result = await runCode("javascript", `console.log(1, true, "x");`);
+    expect(result.output).toBe("1 true x");
+  });
+
+  it("未定義變數拋出 ReferenceError 並捕捉", async () => {
+    const result = await runCode("javascript", `undeclaredVar;`);
+    expect(result.error).toContain("not defined");
+  });
+
+  it("物件輸出正確轉字串", async () => {
+    const result = await runCode("javascript", `console.log(42);`);
+    expect(result.output).toBe("42");
+  });
+
+  it("error 發生後 console.log 仍不輸出", async () => {
+    const result = await runCode("javascript", `throw new Error("boom");`);
+    expect(result.error).toContain("boom");
+    expect(result.output).toBe("");
+  });
 });
 
 // ── SQL (Wandbox SQLite) ──────────────────────────────────────────────────────

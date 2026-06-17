@@ -2455,6 +2455,417 @@ int main(){
       },
     ],
   },
+  {
+    id: "practical-cases",
+    title: { "zh-TW": "實用案例", en: "Practical Cases" },
+    lessons: [
+      {
+        id: "student-grade-system",
+        title: { "zh-TW": "學生成績系統", en: "Student Grade System" },
+        content: {
+          "zh-TW": `## 學生成績系統
+
+使用 C++ **類別**和 \`std::vector\` 管理學生成績：
+- 新增學生與成績
+- 計算班級統計數據
+- 按成績排序`,
+          en: `## Student Grade System
+
+Uses C++ **class** and \`std::vector\` to manage student grades:
+- Add students and grades
+- Calculate class statistics
+- Sort by grade`,
+        },
+        defaultCode: `#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <numeric>
+using namespace std;
+
+struct Student {
+    string name;
+    int score;
+    string grade() const {
+        if (score >= 90) return "A";
+        if (score >= 80) return "B";
+        if (score >= 70) return "C";
+        if (score >= 60) return "D";
+        return "F";
+    }
+};
+
+int main() {
+    vector<Student> students = {
+        {"Alice",92}, {"Bob",78}, {"Carol",55},
+        {"David",85}, {"Eve",63}, {"Frank",91}
+    };
+
+    // 排序（降序）
+    sort(students.begin(), students.end(),
+         [](const Student& a, const Student& b){ return a.score > b.score; });
+
+    cout << "=== 成績排行 ===\\n";
+    for (int i = 0; i < (int)students.size(); i++)
+        cout << i+1 << ". " << students[i].name
+             << ": " << students[i].score
+             << " (" << students[i].grade() << ")\\n";
+
+    // 統計
+    int sum = accumulate(students.begin(), students.end(), 0,
+                         [](int s, const Student& st){ return s + st.score; });
+    double avg = (double)sum / students.size();
+    cout << "\\n平均: " << avg
+         << "  最高: " << students.front().score
+         << "  最低: " << students.back().score << "\\n";
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增功能：統計並印出各等第（A/B/C/D/F）的人數。",
+            en: "Add a feature: count and print the number of students in each grade level (A/B/C/D/F).",
+          },
+          hint: {
+            "zh-TW": "用 map<string,int> 或 count_if 統計各等第人數",
+            en: "Use a map<string,int> or count_if to tally each grade level",
+          },
+          answer: `map<string,int> counts;
+for (auto& s : students) counts[s.grade()]++;
+for (auto& [g, c] : counts)
+    cout << g << ": " << c << " 人\\n";`,
+        },
+      },
+      {
+        id: "stack-implementation",
+        title: { "zh-TW": "堆疊實作", en: "Stack Implementation" },
+        content: {
+          "zh-TW": `## 堆疊（Stack）實作
+
+使用 C++ **範本（Template）**實作通用型堆疊，支援任意型別：
+- push / pop / top
+- isEmpty / size
+- 應用：括號配對檢查`,
+          en: `## Stack Implementation
+
+Uses C++ **templates** to implement a generic stack supporting any type:
+- push / pop / top
+- isEmpty / size
+- Application: bracket matching`,
+        },
+        defaultCode: `#include <iostream>
+#include <vector>
+#include <string>
+using namespace std;
+
+template<typename T>
+class Stack {
+    vector<T> data;
+public:
+    void push(const T& val) { data.push_back(val); }
+    void pop()  { if (!isEmpty()) data.pop_back(); }
+    T&   top()  { return data.back(); }
+    bool isEmpty() const { return data.empty(); }
+    int  size()    const { return data.size(); }
+};
+
+bool isValidBrackets(const string& s) {
+    Stack<char> st;
+    for (char c : s) {
+        if (c=='(' || c=='[' || c=='{') st.push(c);
+        else if (c==')' || c==']' || c=='}') {
+            if (st.isEmpty()) return false;
+            char top = st.top(); st.pop();
+            if ((c==')' && top!='(') ||
+                (c==']' && top!='[') ||
+                (c=='}' && top!='{')) return false;
+        }
+    }
+    return st.isEmpty();
+}
+
+int main() {
+    cout << boolalpha;
+    cout << "()[]{}   : " << isValidBrackets("()[]{}") << "\\n";
+    cout << "([)]     : " << isValidBrackets("([)]")   << "\\n";
+    cout << "{[()]}   : " << isValidBrackets("{[()]}") << "\\n";
+
+    // 整數堆疊
+    Stack<int> si;
+    for (int i = 1; i <= 5; i++) si.push(i*10);
+    cout << "\\n整數堆疊 (size=" << si.size() << "): ";
+    while (!si.isEmpty()) { cout << si.top() << " "; si.pop(); }
+    cout << "\\n";
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 peek(int i) 方法，從堆疊頂端向下查看第 i 個元素（0 為頂端），不修改堆疊。",
+            en: "Add a peek(int i) method that returns the i-th element from the top (0 = top) without modifying the stack.",
+          },
+          hint: {
+            "zh-TW": "data 中最後一個是頂端，所以 peek(i) 等於 data[data.size()-1-i]",
+            en: "The last element is the top, so peek(i) = data[data.size()-1-i]",
+          },
+          answer: `T peek(int i) const {
+    return data[data.size() - 1 - i];
+}
+// Stack<int> 中 peek(0) 是頂端，peek(1) 是其下一個`,
+        },
+      },
+      {
+        id: "shopping-cart",
+        title: { "zh-TW": "購物車系統", en: "Shopping Cart" },
+        content: {
+          "zh-TW": `## 購物車系統
+
+使用 C++ **map** 和**類別**實作購物車：
+- 新增商品（含數量）
+- 移除商品
+- 計算總價與折扣
+- 列印收據`,
+          en: `## Shopping Cart
+
+Uses C++ **map** and **class** to implement a shopping cart:
+- Add items with quantity
+- Remove items
+- Calculate total with discount
+- Print receipt`,
+        },
+        defaultCode: `#include <iostream>
+#include <map>
+#include <string>
+#include <iomanip>
+using namespace std;
+
+struct Item { double price; int qty; };
+
+class ShoppingCart {
+    map<string, Item> items;
+public:
+    void add(const string& name, double price, int qty=1) {
+        if (items.count(name)) items[name].qty += qty;
+        else items[name] = {price, qty};
+        cout << "已加入：" << name << " x" << qty << "\\n";
+    }
+
+    void remove(const string& name) {
+        if (items.erase(name)) cout << "已移除：" << name << "\\n";
+    }
+
+    double total(double discount=1.0) const {
+        double sum = 0;
+        for (auto& [n, i] : items) sum += i.price * i.qty;
+        return sum * discount;
+    }
+
+    void display() const {
+        cout << "\\n===== 購物車 =====\\n";
+        for (auto& [name, item] : items) {
+            cout << "  " << left << setw(14) << name
+                 << "NT$" << right << setw(6) << item.price
+                 << " x" << item.qty
+                 << " = NT$" << item.price*item.qty << "\\n";
+        }
+        cout << fixed << setprecision(0)
+             << "  小計: NT$" << total() << "\\n";
+    }
+};
+
+int main() {
+    ShoppingCart cart;
+    cart.add("MacBook Pro", 58900);
+    cart.add("滑鼠", 1200, 2);
+    cart.add("鍵盤", 2500);
+    cart.display();
+    cout << "九折：NT$" << cart.total(0.9) << "\\n";
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 updateQty(const string& name, int qty) 方法，更新商品數量。若 qty == 0 則自動移除。",
+            en: "Add an updateQty(const string& name, int qty) method. Automatically remove the item if qty == 0.",
+          },
+          hint: {
+            "zh-TW": "先判斷 items.count(name)，若 qty == 0 則 items.erase(name)，否則更新 items[name].qty",
+            en: "Check items.count(name); if qty == 0 call items.erase(name), otherwise update items[name].qty",
+          },
+          answer: `void updateQty(const string& name, int qty) {
+    if (!items.count(name)) { cout << name << " 不存在\\n"; return; }
+    if (qty == 0) remove(name);
+    else { items[name].qty = qty; cout << name << " 更新為 " << qty << "\\n"; }
+}`,
+        },
+      },
+      {
+        id: "matrix-operations",
+        title: { "zh-TW": "矩陣操作", en: "Matrix Operations" },
+        content: {
+          "zh-TW": `## 矩陣操作
+
+使用 C++ **2D vector** 實作矩陣運算：
+- 矩陣加法
+- 矩陣轉置（Transpose）
+- 矩陣乘法`,
+          en: `## Matrix Operations
+
+Uses C++ **2D vectors** to implement matrix operations:
+- Matrix addition
+- Matrix transpose
+- Matrix multiplication`,
+        },
+        defaultCode: `#include <iostream>
+#include <vector>
+using namespace std;
+
+typedef vector<vector<int>> Matrix;
+
+Matrix add(const Matrix& A, const Matrix& B) {
+    int r = A.size(), c = A[0].size();
+    Matrix C(r, vector<int>(c));
+    for (int i = 0; i < r; i++)
+        for (int j = 0; j < c; j++)
+            C[i][j] = A[i][j] + B[i][j];
+    return C;
+}
+
+Matrix transpose(const Matrix& A) {
+    int r = A.size(), c = A[0].size();
+    Matrix T(c, vector<int>(r));
+    for (int i = 0; i < r; i++)
+        for (int j = 0; j < c; j++)
+            T[j][i] = A[i][j];
+    return T;
+}
+
+Matrix multiply(const Matrix& A, const Matrix& B) {
+    int r = A.size(), n = A[0].size(), c = B[0].size();
+    Matrix C(r, vector<int>(c, 0));
+    for (int i = 0; i < r; i++)
+        for (int k = 0; k < n; k++)
+            for (int j = 0; j < c; j++)
+                C[i][j] += A[i][k] * B[k][j];
+    return C;
+}
+
+void print(const Matrix& M) {
+    for (auto& row : M) {
+        for (int v : row) cout << v << "\\t";
+        cout << "\\n";
+    }
+}
+
+int main() {
+    Matrix A = {{1,2,3},{4,5,6}};
+    Matrix B = {{7,8,9},{10,11,12}};
+    cout << "A+B:\\n"; print(add(A,B));
+    cout << "轉置 A:\\n"; print(transpose(A));
+    Matrix C = {{1,2},{3,4},{5,6}};
+    cout << "A x C:\\n"; print(multiply(A,C));
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 identity(int n) 函式，回傳 n×n 的單位矩陣（對角線為 1，其餘為 0）。",
+            en: "Add an identity(int n) function that returns an n×n identity matrix (diagonal 1, rest 0).",
+          },
+          hint: {
+            "zh-TW": "建立 n×n 全零矩陣，再將 C[i][i] = 1 設給對角線",
+            en: "Create an n×n zero matrix, then set C[i][i] = 1 for the diagonal",
+          },
+          answer: `Matrix identity(int n) {
+    Matrix I(n, vector<int>(n, 0));
+    for (int i = 0; i < n; i++) I[i][i] = 1;
+    return I;
+}
+print(identity(3));`,
+        },
+      },
+      {
+        id: "string-utilities",
+        title: { "zh-TW": "字串工具", en: "String Utilities" },
+        content: {
+          "zh-TW": `## 字串工具
+
+使用 C++ \`std::string\` 和演算法實作常用字串處理函式：
+- 反轉字串
+- 回文判斷
+- 單字計數
+- 分割字串（split）`,
+          en: `## String Utilities
+
+Uses C++ \`std::string\` and algorithms to implement common string utilities:
+- Reverse string
+- Palindrome check
+- Word count
+- String split`,
+        },
+        defaultCode: `#include <iostream>
+#include <string>
+#include <vector>
+#include <algorithm>
+#include <sstream>
+using namespace std;
+
+string reverseStr(string s) {
+    reverse(s.begin(), s.end());
+    return s;
+}
+
+bool isPalindrome(string s) {
+    string clean;
+    for (char c : s) if (isalnum(c)) clean += tolower(c);
+    string rev = clean;
+    reverse(rev.begin(), rev.end());
+    return clean == rev;
+}
+
+int wordCount(const string& s) {
+    istringstream iss(s);
+    string word;
+    int count = 0;
+    while (iss >> word) count++;
+    return count;
+}
+
+vector<string> split(const string& s, char delim=' ') {
+    vector<string> tokens;
+    istringstream iss(s);
+    string token;
+    while (getline(iss, token, delim))
+        if (!token.empty()) tokens.push_back(token);
+    return tokens;
+}
+
+int main() {
+    cout << reverseStr("Hello World") << "\\n";
+    cout << boolalpha;
+    cout << isPalindrome("racecar") << "\\n";
+    cout << isPalindrome("A man a plan a canal Panama") << "\\n";
+    cout << "單字數: " << wordCount("Hello World C++") << "\\n";
+    auto parts = split("apple,banana,cherry", ',');
+    for (auto& p : parts) cout << p << " ";
+    cout << "\\n";
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 countVowels(const string& s) 函式，計算字串中母音字母的數量（大小寫不分）。",
+            en: "Add a countVowels(const string& s) function that counts vowels (case-insensitive) in the string.",
+          },
+          hint: {
+            "zh-TW": "遍歷字串，用 string(\"aeiou\").find(tolower(c)) != string::npos 判斷是否為母音",
+            en: "Iterate the string; use string(\"aeiou\").find(tolower(c)) != string::npos to check vowels",
+          },
+          answer: `int countVowels(const string& s) {
+    int count = 0;
+    for (char c : s)
+        if (string("aeiou").find(tolower(c)) != string::npos) count++;
+    return count;
+}
+cout << countVowels("Hello World") << "\\n"; // 3`,
+        },
+      },
+    ],
+  },
 ];
 
 export default chapters;

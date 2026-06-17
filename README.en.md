@@ -42,16 +42,16 @@ All languages run **without any compiler or runtime installation** on the user's
 
 | # | Language | Execution | Network | Built-in Lessons | Online Extension |
 |---|----------|-----------|---------|-----------------|-----------------|
-| 1 | Python | WebAssembly (Pyodide) | First load | 22 lessons | ✅ |
-| 2 | C | Wandbox Cloud API | ✅ | 16 lessons | ✅ |
-| 3 | Java | Wandbox Cloud API | ✅ | 21 lessons | ✅ |
-| 4 | C++ | Wandbox Cloud API | ✅ | 21 lessons | ✅ |
-| 5 | C# | Wandbox Cloud API | ✅ | 21 lessons | ✅ |
-| 6 | JavaScript | Native browser execution | ❌ Fully offline | 20 lessons | ✅ |
-| 7 | Visual Basic | Wandbox (VB→C# transpile) | ✅ | 13 lessons | ✅ |
-| 8 | R | WebAssembly (WebR) | First load | 10 lessons | ✅ |
-| 9 | SQL | Wandbox (SQLite) | ✅ | 14 lessons | ✅ |
-| 10 | Delphi | Wandbox (Free Pascal) | ✅ | 13 lessons | ✅ |
+| 1 | Python | WebAssembly (Pyodide) | First load | 27 lessons | ✅ |
+| 2 | C | Wandbox Cloud API | ✅ | 21 lessons | ✅ |
+| 3 | Java | Wandbox Cloud API | ✅ | 26 lessons | ✅ |
+| 4 | C++ | Wandbox Cloud API | ✅ | 26 lessons | ✅ |
+| 5 | C# | Wandbox Cloud API | ✅ | 26 lessons | ✅ |
+| 6 | JavaScript | Native browser execution | ❌ Fully offline | 25 lessons | ✅ |
+| 7 | Visual Basic | Wandbox (VB→C# transpile) | ✅ | 18 lessons | ✅ |
+| 8 | R | WebAssembly (WebR) | First load | 15 lessons | ✅ |
+| 9 | SQL | Wandbox (SQLite) | ✅ | 19 lessons | ✅ |
+| 10 | Delphi | Wandbox (Free Pascal) | ✅ | 18 lessons | ✅ |
 
 > **Online Extension**: On startup, if a network connection is detected, the app automatically fetches `content-updates.json` from GitHub, adding advanced lessons, algorithm implementations, classic textbook examples, etc. Cached for 24 hours.
 
@@ -74,6 +74,7 @@ All languages run **without any compiler or runtime installation** on the user's
 | **Classic Algorithms** | Tower of Hanoi (recursion), Rat in a Maze (backtracking), N-Queens (backtracking) | All |
 | **Design Patterns** | Factory Pattern, Singleton Pattern, Observer Pattern | Python / JS / Java / C++ / C# |
 | **SQL Algorithm Problems** | Find duplicates, Nth highest salary, window ranking, running total, pivot, recursive CTE, gaps & islands | SQL |
+| **Practical Cases** | 5 real-world mini-projects per language (BMI calculator, shopping cart, grade statistics, password generator, etc.) | All |
 
 ### Online Extended Lessons (auto-loaded with network)
 
@@ -124,8 +125,11 @@ npm install
 # Start dev server (browser mode, no Rust needed)
 npm run dev
 
-# Run all unit tests
+# Run all unit tests (6 test files, 161 tests total)
 npx vitest run
+
+# Run a single test file
+npx vitest run src/test/transpiler.test.ts
 
 # Test watch mode (during development)
 npm run test:watch
@@ -136,6 +140,17 @@ npm run tauri dev
 # Build desktop app (requires Rust)
 npm run tauri build
 ```
+
+### Test Coverage
+
+| Test File | Coverage | Tests |
+|-----------|----------|-------|
+| `runner.test.ts` | JavaScript engine (console.log/error, syntax/runtime errors), SQL mock, C/Java/C++/C#/VB/Delphi mocks | 21 |
+| `transpiler.test.ts` | `preprocessJava`, `preprocessSQL`, `mapType`, `transpileParams`, `transpileExpr`, `transpileVBtoCS` integration | 50 |
+| `content.test.ts` | All 10 languages lesson structure (chapters, lessons, bilingual titles/content, defaultCode) | 51 |
+| `i18n.test.ts` | localStorage language switching, zh-TW.json / en.json structure validation | 7 |
+| `contentUpdater.test.ts` | `mergeChapters`, `getDynamicChapters` cache logic, `fetchContentUpdates` offline/update behavior | 14 |
+| `settings.test.ts` | Default values, color format, localStorage persistence, output panel height clamping | 18 |
 
 ---
 
@@ -172,11 +187,12 @@ code-teaching/
 │   │   ├── LessonPage     Main teaching page (output panel height is draggable)
 │   │   └── Playground     Free practice sandbox
 │   └── test/
-│       ├── runner.test.ts
-│       ├── content.test.ts
-│       ├── i18n.test.ts
-│       ├── contentUpdater.test.ts
-│       └── settings.test.ts
+│       ├── runner.test.ts          Execution engine (JS edge cases, SQL, cloud language mocks)
+│       ├── transpiler.test.ts      Full unit tests for VB→C# transpiler
+│       ├── content.test.ts         All language lesson structure completeness
+│       ├── i18n.test.ts            Language switching & locale JSON validation
+│       ├── contentUpdater.test.ts  mergeChapters, cache, fetchContentUpdates
+│       └── settings.test.ts        Default values, localStorage persistence
 ```
 
 ---

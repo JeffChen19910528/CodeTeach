@@ -2528,6 +2528,347 @@ emitter.emit("click","第二次"); // 不觸發`,
       },
     ],
   },
+  {
+    id: "practical-cases",
+    title: { "zh-TW": "實用案例", en: "Practical Cases" },
+    lessons: [
+      {
+        id: "temperature-converter",
+        title: { "zh-TW": "溫度轉換器", en: "Temperature Converter" },
+        content: {
+          "zh-TW": `## 溫度轉換器
+
+實作攝氏（°C）、華氏（°F）、克氏（K）三者互轉：
+
+\`\`\`
+°F = °C × 9/5 + 32
+K  = °C + 273.15
+\`\`\`
+
+結合**函式**、**物件**和**陣列方法**的實用案例。`,
+          en: `## Temperature Converter
+
+Convert between Celsius (°C), Fahrenheit (°F), and Kelvin (K):
+
+\`\`\`
+°F = °C × 9/5 + 32
+K  = °C + 273.15
+\`\`\`
+
+A practical case combining **functions**, **objects**, and **array methods**.`,
+        },
+        defaultCode: `function celsiusToFahrenheit(c) { return c * 9 / 5 + 32; }
+function celsiusToKelvin(c)     { return c + 273.15; }
+function fahrenheitToCelsius(f) { return (f - 32) * 5 / 9; }
+
+function convert(value, unit) {
+  const c = unit === "C" ? value
+          : unit === "F" ? fahrenheitToCelsius(value)
+          : value - 273.15;
+  return {
+    celsius:    c.toFixed(2),
+    fahrenheit: celsiusToFahrenheit(c).toFixed(2),
+    kelvin:     celsiusToKelvin(c).toFixed(2),
+  };
+}
+
+const samples = [
+  { value: 0,   unit: "C" },
+  { value: 100, unit: "C" },
+  { value: 32,  unit: "F" },
+  { value: 300, unit: "K" },
+];
+
+samples.forEach(({ value, unit }) => {
+  const r = convert(value, unit);
+  console.log(\`\${value}°\${unit} → \${r.celsius}°C / \${r.fahrenheit}°F / \${r.kelvin}K\`);
+});`,
+        exercise: {
+          question: {
+            "zh-TW": "新增一個 getTemperatureDescription(celsius) 函式，根據攝氏溫度回傳描述（如「冰點」、「室溫」、「沸點」）。",
+            en: "Add a getTemperatureDescription(celsius) function that returns a description based on the Celsius value (e.g. 'Freezing', 'Room temperature', 'Boiling').",
+          },
+          hint: {
+            "zh-TW": "用 if/else if 判斷 celsius 的範圍，回傳對應的描述字串",
+            en: "Use if/else if to check the celsius range and return a matching description string",
+          },
+          answer: `function getTemperatureDescription(c) {
+  if (c <= 0)   return "冰點或以下";
+  if (c <= 15)  return "偏冷";
+  if (c <= 26)  return "舒適室溫";
+  if (c <= 35)  return "偏熱";
+  return "高溫";
+}
+console.log(getTemperatureDescription(22)); // 舒適室溫`,
+        },
+      },
+      {
+        id: "todo-list",
+        title: { "zh-TW": "待辦事項清單", en: "Todo List" },
+        content: {
+          "zh-TW": `## 待辦事項清單
+
+使用**陣列**和**物件**管理待辦事項：
+- 新增、刪除、完成任務
+- 依狀態篩選
+- 統計完成率`,
+          en: `## Todo List
+
+Manages tasks using **arrays** and **objects**:
+- Add, delete, complete tasks
+- Filter by status
+- Calculate completion rate`,
+        },
+        defaultCode: `class TodoList {
+  constructor() { this.todos = []; this.nextId = 1; }
+
+  add(title, priority = "medium") {
+    const todo = { id: this.nextId++, title, priority, done: false };
+    this.todos.push(todo);
+    console.log(\`✅ 新增: [\${todo.id}] \${title}\`);
+  }
+
+  complete(id) {
+    const t = this.todos.find(t => t.id === id);
+    if (t) { t.done = true; console.log(\`☑️  完成: \${t.title}\`); }
+  }
+
+  remove(id) {
+    const i = this.todos.findIndex(t => t.id === id);
+    if (i !== -1) { console.log(\`🗑️  刪除: \${this.todos[i].title}\`); this.todos.splice(i, 1); }
+  }
+
+  display(filter = "all") {
+    const list = filter === "done"    ? this.todos.filter(t => t.done)
+               : filter === "active" ? this.todos.filter(t => !t.done)
+               : this.todos;
+    console.log(\`\\n--- 待辦事項 [\${filter}] ---\`);
+    list.forEach(t => {
+      const icon = t.done ? "☑" : "☐";
+      console.log(\`  \${icon} [\${t.id}] \${t.title} (\${t.priority})\`);
+    });
+    const done = this.todos.filter(t => t.done).length;
+    console.log(\`完成率: \${done}/\${this.todos.length}\`);
+  }
+}
+
+const list = new TodoList();
+list.add("完成作業", "high");
+list.add("買雜貨");
+list.add("運動 30 分鐘", "high");
+list.complete(1);
+list.display();
+list.display("active");`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 getPriority(level) 方法，篩選出指定優先度（\"high\"/\"medium\"/\"low\"）的任務並回傳陣列。",
+            en: "Add a getByPriority(level) method that returns an array of tasks matching the given priority (\"high\"/\"medium\"/\"low\").",
+          },
+          hint: {
+            "zh-TW": "用 this.todos.filter(t => t.priority === level) 篩選",
+            en: "Use this.todos.filter(t => t.priority === level)",
+          },
+          answer: `getByPriority(level) {
+  return this.todos.filter(t => t.priority === level);
+}
+// 使用：
+const high = list.getByPriority("high");
+high.forEach(t => console.log(t.title));`,
+        },
+      },
+      {
+        id: "simple-calculator",
+        title: { "zh-TW": "簡易計算機", en: "Simple Calculator" },
+        content: {
+          "zh-TW": `## 簡易計算機
+
+使用**類別**封裝計算邏輯：
+- 支援加減乘除與取餘
+- 保存計算歷史
+- 清除紀錄`,
+          en: `## Simple Calculator
+
+Uses a **class** to encapsulate calculation logic:
+- Supports +, -, *, /, %
+- Saves calculation history
+- Clear history`,
+        },
+        defaultCode: `class Calculator {
+  constructor() { this.result = 0; this.history = []; }
+
+  operate(op, n) {
+    const prev = this.result;
+    switch (op) {
+      case "+": this.result += n; break;
+      case "-": this.result -= n; break;
+      case "*": this.result *= n; break;
+      case "/":
+        if (n === 0) { console.log("錯誤：除以零"); return this; }
+        this.result /= n; break;
+      case "%": this.result %= n; break;
+    }
+    this.history.push(\`\${prev} \${op} \${n} = \${this.result}\`);
+    return this;  // 支援鏈式呼叫
+  }
+
+  reset() { this.result = 0; this.history = []; return this; }
+
+  showHistory() {
+    console.log("\\n=== 計算歷史 ===");
+    this.history.forEach((h, i) => console.log(\`  \${i+1}. \${h}\`));
+  }
+}
+
+const calc = new Calculator();
+calc.operate("+", 10).operate("*", 5).operate("-", 8).operate("/", 2);
+console.log("結果:", calc.result);  // (10*5-8)/2 = 21
+calc.showHistory();`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 power(n) 方法，計算目前結果的 n 次方（result = result^n）。",
+            en: "Add a power(n) method that raises the current result to the power of n.",
+          },
+          hint: {
+            "zh-TW": "使用 Math.pow(this.result, n) 或 this.result ** n",
+            en: "Use Math.pow(this.result, n) or this.result ** n",
+          },
+          answer: `power(n) {
+  const prev = this.result;
+  this.result = this.result ** n;
+  this.history.push(\`\${prev} ^ \${n} = \${this.result}\`);
+  return this;
+}
+calc.reset().operate("+", 3).power(3);
+console.log(calc.result); // 27`,
+        },
+      },
+      {
+        id: "word-counter",
+        title: { "zh-TW": "單字計數器", en: "Word Counter" },
+        content: {
+          "zh-TW": `## 單字計數器
+
+結合**字串處理**和 \`Map\`，統計文字中的單字頻率：
+- 計算總字數、唯一字數
+- Top N 高頻詞
+- 詞彙豐富度`,
+          en: `## Word Counter
+
+Combines **string processing** and \`Map\` to count word frequencies:
+- Total and unique word count
+- Top N frequent words
+- Vocabulary richness`,
+        },
+        defaultCode: `function countWords(text, topN = 5) {
+  const words = text.toLowerCase()
+    .replace(/[.,!?;:]/g, "")
+    .split(/\\s+/)
+    .filter(w => w.length > 0);
+
+  const stopWords = new Set(["the","a","an","is","in","it","of","and","to","was","are","for"]);
+  const freq = new Map();
+  words.forEach(w => {
+    if (!stopWords.has(w)) freq.set(w, (freq.get(w) || 0) + 1);
+  });
+
+  const sorted = [...freq.entries()].sort((a, b) => b[1] - a[1]);
+  const unique = freq.size;
+  const richness = (unique / words.length * 100).toFixed(1);
+
+  console.log(\`總字數: \${words.length}  唯一字: \${unique}  豐富度: \${richness}%\`);
+  console.log(\`\\nTop \${topN} 高頻詞:\`);
+  sorted.slice(0, topN).forEach(([w, c]) => {
+    console.log(\`  \${w.padEnd(15)}: \${"█".repeat(c)} (\${c})\`);
+  });
+}
+
+const text = \`JavaScript is a versatile programming language.
+JavaScript runs in the browser and on the server.
+Many developers use JavaScript for web development and beyond.\`;
+countWords(text);`,
+        exercise: {
+          question: {
+            "zh-TW": "新增功能：找出文字中最長的單字並印出。",
+            en: "Add a feature: find and print the longest word in the text.",
+          },
+          hint: {
+            "zh-TW": "用 words.reduce((a, b) => a.length >= b.length ? a : b) 找最長單字",
+            en: "Use words.reduce((a, b) => a.length >= b.length ? a : b) to find the longest word",
+          },
+          answer: `const longest = words.reduce((a, b) => a.length >= b.length ? a : b);
+console.log(\`最長單字: "\${longest}" (\${longest.length}字元)\`);`,
+        },
+      },
+      {
+        id: "number-guessing-game",
+        title: { "zh-TW": "猜數字遊戲", en: "Number Guessing Game" },
+        content: {
+          "zh-TW": `## 猜數字遊戲
+
+結合**迴圈**、**條件判斷**和**亂數**，實作猜數字遊戲邏輯：
+- 電腦隨機選一個 1~100 的數字
+- 根據每次猜測給出「太大」或「太小」的提示
+- 統計猜測次數與效率`,
+          en: `## Number Guessing Game
+
+Combines **loops**, **conditionals**, and **random numbers** to build game logic:
+- Computer picks a random number 1~100
+- Give "too high" or "too low" hints
+- Track number of guesses`,
+        },
+        defaultCode: `function playGame(secret, guesses) {
+  let attempts = 0;
+  let low = 1, high = 100;
+  console.log(\`🎮 猜數字遊戲（答案已隱藏，輸入一系列猜測）\`);
+  console.log(\`猜測序列: [\${guesses.join(", ")}]\\n\`);
+
+  for (const guess of guesses) {
+    attempts++;
+    if (guess < 1 || guess > 100) {
+      console.log(\`  猜測 \${guess}: 超出範圍 (1-100)\`); continue;
+    }
+    if (guess < secret) {
+      low = guess + 1;
+      console.log(\`  猜測 \${guess}: 太小了！範圍縮小到 [\${low}, \${high}]\`);
+    } else if (guess > secret) {
+      high = guess - 1;
+      console.log(\`  猜測 \${guess}: 太大了！範圍縮小到 [\${low}, \${high}]\`);
+    } else {
+      console.log(\`  猜測 \${guess}: 🎉 猜對了！共用 \${attempts} 次\`);
+      return attempts;
+    }
+  }
+  console.log(\`\\n答案是 \${secret}，未能在 \${guesses.length} 次內猜中\`);
+  return -1;
+}
+
+// 二分搜尋策略：每次猜中間值
+const secret = 73;
+const binaryGuesses = [50, 75, 62, 68, 71, 73];
+playGame(secret, binaryGuesses);`,
+        exercise: {
+          question: {
+            "zh-TW": "實作一個 optimalGuess(low, high) 函式，回傳 1~100 範圍內的最佳猜測值（中間值），並模擬自動猜測過程。",
+            en: "Implement an optimalGuess(low, high) function returning the optimal guess (midpoint), and simulate the auto-guessing process.",
+          },
+          hint: {
+            "zh-TW": "最佳猜測是 Math.floor((low + high) / 2)，每次根據結果更新 low 或 high",
+            en: "Optimal guess is Math.floor((low + high) / 2); update low or high based on result",
+          },
+          answer: `function autoGuess(secret) {
+  let low = 1, high = 100, steps = 0;
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    steps++;
+    if (mid === secret) { console.log(\`找到 \${secret}，共 \${steps} 步\`); return; }
+    if (mid < secret) low = mid + 1; else high = mid - 1;
+  }
+}
+autoGuess(73);`,
+        },
+      },
+    ],
+  },
 ];
 
 export default chapters;

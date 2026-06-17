@@ -1943,6 +1943,382 @@ begin for i:=0 to N-1 do board[i]:=-1;Backtrack(0);WriteLn('共 ',count,' 種解
       },
     ],
   },
+  {
+    id: "practical-cases",
+    title: { "zh-TW": "實用案例", en: "Practical Cases" },
+    lessons: [
+      {
+        id: "temperature-converter",
+        title: { "zh-TW": "溫度轉換器", en: "Temperature Converter" },
+        content: {
+          "zh-TW": `## 溫度轉換器
+
+用 Delphi **函式**實作攝氏、華氏、克氏三種溫度單位互轉：
+
+\`\`\`
+°F = °C × 9/5 + 32
+K  = °C + 273.15
+\`\`\``,
+          en: `## Temperature Converter
+
+Uses Delphi **functions** to convert between Celsius, Fahrenheit, and Kelvin:
+
+\`\`\`
+°F = °C × 9/5 + 32
+K  = °C + 273.15
+\`\`\``,
+        },
+        defaultCode: `program TempConverter;
+{$APPTYPE CONSOLE}
+uses SysUtils;
+
+function CelsiusToFahrenheit(c: Double): Double;
+begin Result := c * 9/5 + 32; end;
+
+function CelsiusToKelvin(c: Double): Double;
+begin Result := c + 273.15; end;
+
+function FahrenheitToCelsius(f: Double): Double;
+begin Result := (f - 32) * 5/9; end;
+
+procedure PrintAll(celsius: Double);
+begin
+  WriteLn(Format('%.2f°C = %.2f°F = %.2fK',
+    [celsius, CelsiusToFahrenheit(celsius), CelsiusToKelvin(celsius)]));
+end;
+
+begin
+  WriteLn('=== 攝氏轉換表 ===');
+  PrintAll(0);
+  PrintAll(100);
+  PrintAll(37);
+  PrintAll(-40);
+
+  WriteLn('');
+  WriteLn('=== 華氏轉攝氏 ===');
+  WriteLn(Format('98.6°F = %.2f°C', [FahrenheitToCelsius(98.6)]));
+end.`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 GetDescription(celsius: Double): string 函式，根據攝氏溫度回傳描述（如「冰點」、「室溫」、「沸點」）。",
+            en: "Add a GetDescription(celsius: Double): string function that returns a description based on Celsius.",
+          },
+          hint: {
+            "zh-TW": "用 if/else if 判斷 celsius 的範圍，回傳對應的描述字串",
+            en: "Use if/else if to check the celsius range and return a matching description",
+          },
+          answer: `function GetDescription(c: Double): string;
+begin
+  if c <= 0   then Result := '冰點或以下'
+  else if c <= 15  then Result := '偏冷'
+  else if c <= 26  then Result := '舒適室溫'
+  else if c <= 35  then Result := '偏熱'
+  else Result := '高溫';
+end;`,
+        },
+      },
+      {
+        id: "prime-checker",
+        title: { "zh-TW": "質數判斷與生成", en: "Prime Checker and Generator" },
+        content: {
+          "zh-TW": `## 質數判斷與生成
+
+使用 Delphi 實作：
+- 試除法判斷單一質數
+- 埃拉托斯特尼篩法生成範圍內質數
+- 計算質數總和`,
+          en: `## Prime Checker and Generator
+
+Implements in Delphi:
+- Trial division to check a single prime
+- Sieve of Eratosthenes for a range
+- Sum of primes`,
+        },
+        defaultCode: `program PrimeChecker;
+{$APPTYPE CONSOLE}
+
+function IsPrime(n: Integer): Boolean;
+var i: Integer;
+begin
+  if n < 2 then begin Result := False; Exit; end;
+  if n = 2 then begin Result := True;  Exit; end;
+  if n mod 2 = 0 then begin Result := False; Exit; end;
+  i := 3;
+  while i * i <= n do begin
+    if n mod i = 0 then begin Result := False; Exit; end;
+    Inc(i, 2);
+  end;
+  Result := True;
+end;
+
+procedure PrintPrimes(limit: Integer);
+var
+  i, count, total: Integer;
+begin
+  count := 0; total := 0;
+  Write(Format('%d 以內的質數: ', [limit]));
+  for i := 2 to limit do
+    if IsPrime(i) then begin
+      Write(Format('%d ', [i]));
+      Inc(count); total += i;
+    end;
+  WriteLn;
+  WriteLn(Format('共 %d 個，總和 %d', [count, total]));
+end;
+
+begin
+  WriteLn('質數判斷:');
+  WriteLn(Format('7  是質數: %s', [BoolToStr(IsPrime(7),  True)]));
+  WriteLn(Format('15 是質數: %s', [BoolToStr(IsPrime(15), True)]));
+  WriteLn(Format('97 是質數: %s', [BoolToStr(IsPrime(97), True)]));
+  WriteLn('');
+  PrintPrimes(50);
+end.`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 NextPrime(n: Integer): Integer 函式，回傳大於 n 的下一個質數。",
+            en: "Add a NextPrime(n: Integer): Integer function that returns the next prime greater than n.",
+          },
+          hint: {
+            "zh-TW": "從 n+1 開始，用 while 迴圈和 IsPrime 找到第一個質數",
+            en: "Start from n+1 and use a while loop with IsPrime to find the first prime",
+          },
+          answer: `function NextPrime(n: Integer): Integer;
+var k: Integer;
+begin
+  k := n + 1;
+  while not IsPrime(k) do Inc(k);
+  Result := k;
+end;
+WriteLn(NextPrime(10));  // 11
+WriteLn(NextPrime(20));  // 23`,
+        },
+      },
+      {
+        id: "fibonacci-series",
+        title: { "zh-TW": "費波那契數列", en: "Fibonacci Series" },
+        content: {
+          "zh-TW": `## 費波那契數列
+
+用兩種方式實作費波那契數列：
+1. **迭代法**：用迴圈，O(n) 時間、O(1) 空間
+2. **遞迴法**：程式碼簡潔，但有重複計算
+
+F(0)=0, F(1)=1, F(n)=F(n-1)+F(n-2)`,
+          en: `## Fibonacci Series
+
+Implements Fibonacci in two ways:
+1. **Iterative**: loop, O(n) time O(1) space
+2. **Recursive**: clean code but redundant computation
+
+F(0)=0, F(1)=1, F(n)=F(n-1)+F(n-2)`,
+        },
+        defaultCode: `program Fibonacci;
+{$APPTYPE CONSOLE}
+
+function FibIter(n: Integer): Int64;
+var a, b, c: Int64;
+    i: Integer;
+begin
+  if n <= 1 then begin Result := n; Exit; end;
+  a := 0; b := 1;
+  for i := 2 to n do begin
+    c := a + b; a := b; b := c;
+  end;
+  Result := b;
+end;
+
+function FibRec(n: Integer): Int64;
+begin
+  if n <= 1 then Result := n
+  else Result := FibRec(n-1) + FibRec(n-2);
+end;
+
+begin
+  WriteLn('費波那契數列 F(0)~F(15):');
+  var i: Integer;
+  for i := 0 to 15 do
+    Write(Format('%d ', [FibIter(i)]));
+  WriteLn;
+
+  WriteLn('');
+  WriteLn('個別計算:');
+  for i in [5, 10, 20, 30] do
+    WriteLn(Format('  F(%d) = %d', [i, FibIter(i)]));
+
+  WriteLn('');
+  WriteLn(Format('遞迴驗證 F(10) = %d', [FibRec(10)]));
+end.`,
+        exercise: {
+          question: {
+            "zh-TW": "計算前 20 個費波那契數中，哪幾個是偶數？印出這些偶數費波那契數及其索引。",
+            en: "Among the first 20 Fibonacci numbers, which ones are even? Print those even Fibonacci numbers and their indices.",
+          },
+          hint: {
+            "zh-TW": "用 for 迴圈計算 F(0) 到 F(19)，若 FibIter(i) mod 2 = 0 則印出",
+            en: "Loop from 0 to 19; if FibIter(i) mod 2 = 0 then print it",
+          },
+          answer: `WriteLn('偶數費波那契:');
+for i := 0 to 19 do
+  if FibIter(i) mod 2 = 0 then
+    WriteLn(Format('  F(%d) = %d', [i, FibIter(i)]));`,
+        },
+      },
+      {
+        id: "grade-calculator",
+        title: { "zh-TW": "成績計算器", en: "Grade Calculator" },
+        content: {
+          "zh-TW": `## 成績計算器
+
+使用 Delphi **陣列**和迴圈統計班級成績：
+- 計算平均、最高、最低分
+- 等第分布
+- 不及格名單`,
+          en: `## Grade Calculator
+
+Uses Delphi **arrays** and loops to analyze class grades:
+- Calculate average, max, min
+- Grade distribution
+- Failing students`,
+        },
+        defaultCode: `program GradeCalc;
+{$APPTYPE CONSOLE}
+uses SysUtils;
+
+const
+  N = 7;
+  Names:  array[0..N-1] of string  = ('Alice','Bob','Carol','David','Eve','Frank','Grace');
+  Scores: array[0..N-1] of Integer = (92, 78, 55, 85, 63, 91, 47);
+
+function GetGrade(s: Integer): string;
+begin
+  if s >= 90 then Result := 'A'
+  else if s >= 80 then Result := 'B'
+  else if s >= 70 then Result := 'C'
+  else if s >= 60 then Result := 'D'
+  else Result := 'F';
+end;
+
+var
+  i, total, maxS, minS: Integer;
+  avg: Double;
+begin
+  total := 0; maxS := Scores[0]; minS := Scores[0];
+  for i := 0 to N-1 do begin
+    total += Scores[i];
+    if Scores[i] > maxS then maxS := Scores[i];
+    if Scores[i] < minS then minS := Scores[i];
+  end;
+  avg := total / N;
+  WriteLn(Format('平均: %.1f  最高: %d  最低: %d', [avg, maxS, minS]));
+
+  WriteLn('');
+  WriteLn('成績清單:');
+  for i := 0 to N-1 do
+    WriteLn(Format('  %-8s %3d (%s)', [Names[i], Scores[i], GetGrade(Scores[i])]));
+
+  Write(Chr(13)+Chr(10)+'不及格: ');
+  for i := 0 to N-1 do
+    if Scores[i] < 60 then Write(Names[i] + ' ');
+  WriteLn;
+end.`,
+        exercise: {
+          question: {
+            "zh-TW": "新增功能：找出並印出高於班級平均分的學生姓名。",
+            en: "Add a feature: find and print students who scored above the class average.",
+          },
+          hint: {
+            "zh-TW": "先計算 avg，再用 for 迴圈找出 Scores[i] > avg 的學生",
+            en: "Calculate avg first, then loop to find students where Scores[i] > avg",
+          },
+          answer: `Write(Chr(13)+Chr(10)+'高於平均: ');
+for i := 0 to N-1 do
+  if Scores[i] > avg then Write(Names[i] + ' ');
+WriteLn;`,
+        },
+      },
+      {
+        id: "string-reverse",
+        title: { "zh-TW": "字串工具", en: "String Utilities" },
+        content: {
+          "zh-TW": `## 字串工具
+
+使用 Delphi 實作常用字串處理函式：
+- 反轉字串
+- 判斷回文
+- 計算母音數
+- 首字母大寫`,
+          en: `## String Utilities
+
+Implements common string utility functions in Delphi:
+- Reverse string
+- Palindrome check
+- Count vowels
+- Title case`,
+        },
+        defaultCode: `program StringUtils;
+{$APPTYPE CONSOLE}
+uses SysUtils;
+
+function ReverseStr(const s: string): string;
+var i: Integer;
+begin
+  Result := '';
+  for i := Length(s) downto 1 do
+    Result += s[i];
+end;
+
+function IsPalindrome(const s: string): Boolean;
+var low, clean: string;
+    l, r: Integer;
+begin
+  low := LowerCase(s);
+  clean := '';
+  for var c in low do
+    if c in ['a'..'z','0'..'9'] then clean += c;
+  l := 1; r := Length(clean);
+  while l < r do begin
+    if clean[l] <> clean[r] then begin Result := False; Exit; end;
+    Inc(l); Dec(r);
+  end;
+  Result := True;
+end;
+
+function CountVowels(const s: string): Integer;
+begin
+  Result := 0;
+  for var c in LowerCase(s) do
+    if c in ['a','e','i','o','u'] then Inc(Result);
+end;
+
+begin
+  WriteLn(ReverseStr('Hello World'));
+  WriteLn(Format('racecar 是回文: %s', [BoolToStr(IsPalindrome('racecar'), True)]));
+  WriteLn(Format('hello   是回文: %s', [BoolToStr(IsPalindrome('hello'),   True)]));
+  WriteLn(Format('母音數: %d', [CountVowels('Hello World')]));
+end.`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 WordCount(const s: string): Integer 函式，計算字串中的單字數（以空格分隔）。",
+            en: "Add a WordCount(const s: string): Integer function that counts the number of words (space-separated).",
+          },
+          hint: {
+            "zh-TW": "遍歷字串，用布林變數追蹤是否在單字中，遇到空格時從「在單字中」切換為「不在單字中」即完成計數",
+            en: "Iterate the string; use a boolean to track whether you're inside a word; increment count when transitioning from in-word to whitespace",
+          },
+          answer: `function WordCount(const s: string): Integer;
+var inWord: Boolean;
+begin
+  Result := 0; inWord := False;
+  for var c in s do
+    if c <> ' ' then begin if not inWord then Inc(Result); inWord := True; end
+    else inWord := False;
+end;
+WriteLn(Format('單字數: %d', [WordCount('Hello World Delphi')])); // 3`,
+        },
+      },
+    ],
+  },
 ];
 
 export default chapters;

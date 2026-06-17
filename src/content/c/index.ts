@@ -1808,6 +1808,371 @@ int main(){for(int i=0;i<N;i++)board[i]=-1;backtrack(0);printf("共 %d 種\\n",c
       },
     ],
   },
+  {
+    id: "practical-cases",
+    title: { "zh-TW": "實用案例", en: "Practical Cases" },
+    lessons: [
+      {
+        id: "statistics",
+        title: { "zh-TW": "統計計算", en: "Statistics Calculator" },
+        content: {
+          "zh-TW": `## 統計計算
+
+使用 C 陣列計算一組數據的統計指標：
+- 平均值（Mean）
+- 最大值與最小值
+- 標準差（Standard Deviation）
+- 排序後的中位數（Median）`,
+          en: `## Statistics Calculator
+
+Uses C arrays to compute statistical metrics for a dataset:
+- Mean
+- Max and min
+- Standard deviation
+- Median (after sorting)`,
+        },
+        defaultCode: `#include <stdio.h>
+#include <math.h>
+
+void sort(double arr[], int n) {
+    for (int i = 0; i < n-1; i++)
+        for (int j = 0; j < n-1-i; j++)
+            if (arr[j] > arr[j+1]) {
+                double t = arr[j]; arr[j] = arr[j+1]; arr[j+1] = t;
+            }
+}
+
+double mean(double arr[], int n) {
+    double sum = 0;
+    for (int i = 0; i < n; i++) sum += arr[i];
+    return sum / n;
+}
+
+double stddev(double arr[], int n, double avg) {
+    double sum = 0;
+    for (int i = 0; i < n; i++) sum += (arr[i]-avg)*(arr[i]-avg);
+    return sqrt(sum / n);
+}
+
+int main() {
+    double data[] = {85, 92, 78, 95, 88, 62, 74, 91, 83, 79};
+    int n = sizeof(data) / sizeof(data[0]);
+
+    double avg = mean(data, n);
+    printf("個數: %d\\n", n);
+    printf("平均: %.2f\\n", avg);
+    printf("標準差: %.2f\\n", stddev(data, n, avg));
+
+    sort(data, n);
+    double median = (n % 2 == 0)
+        ? (data[n/2-1] + data[n/2]) / 2.0
+        : data[n/2];
+    printf("中位數: %.1f\\n", median);
+    printf("最小值: %.0f  最大值: %.0f\\n", data[0], data[n-1]);
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增一個 range(double arr[], int n) 函式，計算並回傳資料的全距（最大值 - 最小值）。",
+            en: "Add a range(double arr[], int n) function that calculates and returns the data range (max - min).",
+          },
+          hint: {
+            "zh-TW": "先用迴圈找最大值和最小值，回傳 max - min",
+            en: "Find max and min with a loop, then return max - min",
+          },
+          answer: `double range(double arr[], int n) {
+    double max = arr[0], min = arr[0];
+    for (int i = 1; i < n; i++) {
+        if (arr[i] > max) max = arr[i];
+        if (arr[i] < min) min = arr[i];
+    }
+    return max - min;
+}`,
+        },
+      },
+      {
+        id: "temperature-converter",
+        title: { "zh-TW": "溫度轉換器", en: "Temperature Converter" },
+        content: {
+          "zh-TW": `## 溫度轉換器
+
+實作攝氏、華氏、克氏三種溫度單位互轉，並搭配**函式指標**陣列展示 C 的進階特性。
+
+\`\`\`
+°F = °C × 9/5 + 32
+K  = °C + 273.15
+\`\`\``,
+          en: `## Temperature Converter
+
+Convert between Celsius, Fahrenheit, and Kelvin, using **function pointers** to demonstrate advanced C features.
+
+\`\`\`
+°F = °C × 9/5 + 32
+K  = °C + 273.15
+\`\`\``,
+        },
+        defaultCode: `#include <stdio.h>
+
+double celsiusToFahrenheit(double c) { return c * 9.0/5.0 + 32; }
+double celsiusToKelvin(double c)     { return c + 273.15; }
+double fahrenheitToCelsius(double f) { return (f - 32) * 5.0/9.0; }
+double kelvinToCelsius(double k)     { return k - 273.15; }
+
+void printAll(double celsius) {
+    printf("攝氏 %.2f°C = 華氏 %.2f°F = 克氏 %.2fK\\n",
+           celsius,
+           celsiusToFahrenheit(celsius),
+           celsiusToKelvin(celsius));
+}
+
+int main() {
+    double samples[] = {0, 100, 37, -40, 20};
+    int n = sizeof(samples) / sizeof(samples[0]);
+
+    printf("=== 攝氏轉換表 ===\\n");
+    for (int i = 0; i < n; i++)
+        printAll(samples[i]);
+
+    printf("\\n=== 華氏轉回攝氏 ===\\n");
+    double f = 98.6;
+    printf("%.1f°F = %.2f°C\\n", f, fahrenheitToCelsius(f));
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 getDescription(double celsius) 函式，根據攝氏溫度回傳描述字串（如 \"冰點\"、\"室溫\"、\"沸點\"）。",
+            en: "Add a getDescription(double celsius) function that returns a string describing the temperature.",
+          },
+          hint: {
+            "zh-TW": "用 if/else if 判斷範圍，回傳對應的字串常數",
+            en: "Use if/else if to check ranges and return a matching string constant",
+          },
+          answer: `const char* getDescription(double c) {
+    if (c <= 0)   return "冰點或以下";
+    if (c <= 15)  return "偏冷";
+    if (c <= 26)  return "舒適";
+    if (c <= 35)  return "偏熱";
+    return "高溫";
+}`,
+        },
+      },
+      {
+        id: "prime-sieve",
+        title: { "zh-TW": "質數篩選", en: "Prime Sieve" },
+        content: {
+          "zh-TW": `## 埃拉托斯特尼篩法
+
+高效求出 N 以內所有質數的經典演算法：
+
+1. 建立布林陣列，全設為 1（表示質數候選）
+2. 從 2 開始，將每個質數 p 的倍數（p², p²+p, ...）設為 0
+3. 重複至 √N
+
+**時間複雜度：O(n log log n)**`,
+          en: `## Sieve of Eratosthenes
+
+A classic algorithm for efficiently finding all primes up to N:
+
+1. Create a boolean array, all set to 1 (prime candidate)
+2. Starting from 2, mark multiples of each prime p as 0
+3. Repeat until √N
+
+**Time complexity: O(n log log n)**`,
+        },
+        defaultCode: `#include <stdio.h>
+#include <string.h>
+
+#define MAX 200
+
+int main() {
+    int isPrime[MAX + 1];
+    memset(isPrime, 1, sizeof(isPrime));
+    isPrime[0] = isPrime[1] = 0;
+
+    for (int i = 2; i * i <= MAX; i++) {
+        if (isPrime[i]) {
+            for (int j = i * i; j <= MAX; j += i)
+                isPrime[j] = 0;
+        }
+    }
+
+    // 收集質數
+    int primes[MAX], count = 0;
+    for (int i = 2; i <= MAX; i++)
+        if (isPrime[i]) primes[count++] = i;
+
+    printf("%d 以內共有 %d 個質數:\\n", MAX, count);
+    for (int i = 0; i < count; i++) {
+        printf("%4d", primes[i]);
+        if ((i + 1) % 10 == 0) printf("\\n");
+    }
+    printf("\\n");
+    printf("最大質數: %d\\n", primes[count-1]);
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "在篩法後，找出 200 以內所有「孿生質數」對（差值為 2 的質數對，如 (3,5), (5,7), (11,13)）。",
+            en: "After the sieve, find all 'twin prime' pairs (primes differing by 2, e.g. (3,5), (5,7), (11,13)) within 200.",
+          },
+          hint: {
+            "zh-TW": "遍歷質數陣列，若 primes[i+1] - primes[i] == 2 則為孿生質數對",
+            en: "Iterate the primes array; if primes[i+1] - primes[i] == 2, it's a twin prime pair",
+          },
+          answer: `printf("孿生質數對:\\n");
+for (int i = 0; i < count-1; i++)
+    if (primes[i+1] - primes[i] == 2)
+        printf("  (%d, %d)\\n", primes[i], primes[i+1]);`,
+        },
+      },
+      {
+        id: "string-reverse",
+        title: { "zh-TW": "字串工具", en: "String Utilities" },
+        content: {
+          "zh-TW": `## 字串工具
+
+實作幾個常用的 C 字串處理函式：
+- 反轉字串（in-place）
+- 判斷回文
+- 計算單字數
+- 首字母大寫`,
+          en: `## String Utilities
+
+Implement common C string utility functions:
+- Reverse string (in-place)
+- Check palindrome
+- Count words
+- Title case`,
+        },
+        defaultCode: `#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+void reverseStr(char s[]) {
+    int l = 0, r = strlen(s) - 1;
+    while (l < r) {
+        char t = s[l]; s[l] = s[r]; s[r] = t;
+        l++; r--;
+    }
+}
+
+int isPalindrome(const char s[]) {
+    int l = 0, r = strlen(s) - 1;
+    while (l < r) {
+        while (l < r && !isalnum(s[l])) l++;
+        while (l < r && !isalnum(s[r])) r--;
+        if (tolower(s[l]) != tolower(s[r])) return 0;
+        l++; r--;
+    }
+    return 1;
+}
+
+int wordCount(const char s[]) {
+    int count = 0, inWord = 0;
+    for (int i = 0; s[i]; i++) {
+        if (!isspace(s[i])) { if (!inWord) count++; inWord = 1; }
+        else inWord = 0;
+    }
+    return count;
+}
+
+int main() {
+    char s1[] = "Hello World";
+    reverseStr(s1);
+    printf("反轉: %s\\n", s1);
+
+    printf("racecar 是回文: %s\\n", isPalindrome("racecar") ? "是" : "否");
+    printf("hello 是回文:   %s\\n", isPalindrome("hello")   ? "是" : "否");
+
+    printf("單字數: %d\\n", wordCount("  Hello   World  C  "));
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增函式 countVowels(const char s[])，計算並回傳字串中母音字母（a, e, i, o, u）的數量（大小寫不分）。",
+            en: "Add a countVowels(const char s[]) function that returns the number of vowels (a, e, i, o, u, case-insensitive) in the string.",
+          },
+          hint: {
+            "zh-TW": "用 tolower() 轉小寫後用 strchr(\"aeiou\", c) 判斷是否為母音",
+            en: "Convert to lowercase with tolower(), then use strchr(\"aeiou\", c) to check for vowels",
+          },
+          answer: `int countVowels(const char s[]) {
+    int count = 0;
+    for (int i = 0; s[i]; i++)
+        if (strchr("aeiou", tolower(s[i]))) count++;
+    return count;
+}
+printf("母音數: %d\\n", countVowels("Hello World")); // 3`,
+        },
+      },
+      {
+        id: "simple-calculator",
+        title: { "zh-TW": "簡易計算機", en: "Simple Calculator" },
+        content: {
+          "zh-TW": `## 簡易計算機
+
+結合**函式指標**和**結構體**，實作支援四則運算的計算機：
+- 使用函式指標陣列映射運算子
+- 保留計算結果供連續運算
+- 防止除以零`,
+          en: `## Simple Calculator
+
+Uses **function pointers** and **structs** to build a four-function calculator:
+- Maps operators to functions via function pointer arrays
+- Keeps the result for chained operations
+- Guards against division by zero`,
+        },
+        defaultCode: `#include <stdio.h>
+
+typedef double (*Op)(double, double);
+
+double add(double a, double b) { return a + b; }
+double sub(double a, double b) { return a - b; }
+double mul(double a, double b) { return a * b; }
+double divOp(double a, double b) {
+    if (b == 0) { printf("錯誤：除以零\\n"); return a; }
+    return a / b;
+}
+
+int main() {
+    char ops[]  = {'+', '-', '*', '/'};
+    Op funcs[] = {add, sub, mul, divOp};
+    int opCount = 4;
+
+    double a = 10, b = 3;
+    for (int i = 0; i < opCount; i++) {
+        printf("%.0f %c %.0f = %.4f\\n", a, ops[i], b, funcs[i](a, b));
+    }
+
+    // 連續計算：((10 + 5) * 2 - 3) / 9
+    double result = 10;
+    result = add(result, 5);
+    result = mul(result, 2);
+    result = sub(result, 3);
+    result = divOp(result, 9);
+    printf("\\n((10+5)*2-3)/9 = %.4f\\n", result);
+    return 0;
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 power(double base, int exp) 函式，計算 base 的 exp 次方（不使用 pow()），並加入到計算機中。",
+            en: "Add a power(double base, int exp) function that computes base^exp (without using pow()), and integrate it into the calculator.",
+          },
+          hint: {
+            "zh-TW": "用 for 迴圈將 result 連乘 exp 次，注意 exp=0 時回傳 1",
+            en: "Use a for loop to multiply result exp times; return 1 when exp is 0",
+          },
+          answer: `double power(double base, int exp) {
+    if (exp == 0) return 1;
+    double result = 1;
+    for (int i = 0; i < exp; i++) result *= base;
+    return result;
+}
+printf("2^10 = %.0f\\n", power(2, 10)); // 1024`,
+        },
+      },
+    ],
+  },
 ];
 
 export default chapters;

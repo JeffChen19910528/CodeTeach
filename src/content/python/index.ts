@@ -2628,6 +2628,344 @@ lg.show()`,
       },
     ],
   },
+  {
+    id: "practical-cases",
+    title: { "zh-TW": "實用案例", en: "Practical Cases" },
+    lessons: [
+      {
+        id: "bmi-calculator",
+        title: { "zh-TW": "BMI 計算器", en: "BMI Calculator" },
+        content: {
+          "zh-TW": `## BMI 計算器
+
+BMI（身體質量指數）= 體重(kg) / 身高(m)²
+
+| BMI 範圍 | 分類 |
+|----------|------|
+| < 18.5 | 過輕 |
+| 18.5 ~ 24.9 | 正常 |
+| 25 ~ 29.9 | 過重 |
+| ≥ 30 | 肥胖 |
+
+結合**函式定義**、**條件判斷**和**格式化輸出**的實用案例。`,
+          en: `## BMI Calculator
+
+BMI (Body Mass Index) = weight(kg) / height(m)²
+
+| BMI Range | Category |
+|-----------|----------|
+| < 18.5 | Underweight |
+| 18.5 ~ 24.9 | Normal |
+| 25 ~ 29.9 | Overweight |
+| ≥ 30 | Obese |
+
+A practical case combining **function definitions**, **conditionals**, and **formatted output**.`,
+        },
+        defaultCode: `def calc_bmi(weight_kg, height_cm):
+    height_m = height_cm / 100
+    bmi = weight_kg / (height_m ** 2)
+    return round(bmi, 1)
+
+def classify_bmi(bmi):
+    if bmi < 18.5:   return "過輕"
+    elif bmi < 25:   return "正常"
+    elif bmi < 30:   return "過重"
+    else:            return "肥胖"
+
+people = [
+    ("Alice", 50, 165),
+    ("Bob",   85, 175),
+    ("Carol", 70, 160),
+    ("David", 60, 180),
+]
+
+print(f"{'姓名':<8} {'體重':>6} {'身高':>6} {'BMI':>6} 分類")
+print("-" * 38)
+for name, weight, height in people:
+    bmi = calc_bmi(weight, height)
+    print(f"{name:<8} {weight:>5}kg {height:>4}cm {bmi:>6.1f} {classify_bmi(bmi)}")`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 bmi_advice(bmi) 函式，根據分類回傳健康建議字串（例如「建議增加營養攝取」）。",
+            en: "Add a bmi_advice(bmi) function that returns a health advice string based on the BMI category.",
+          },
+          hint: {
+            "zh-TW": "用 if/elif/else 判斷 bmi 範圍，回傳不同的建議字串",
+            en: "Use if/elif/else to check the bmi range and return different advice strings",
+          },
+          answer: `def bmi_advice(bmi):
+    if bmi < 18.5:   return "建議增加營養攝取"
+    elif bmi < 25:   return "繼續保持健康生活"
+    elif bmi < 30:   return "建議適量運動控制體重"
+    else:            return "建議諮詢醫師制定計畫"
+
+print(bmi_advice(17.0))  # 建議增加營養攝取
+print(bmi_advice(22.5))  # 繼續保持健康生活`,
+        },
+      },
+      {
+        id: "shopping-cart",
+        title: { "zh-TW": "購物車系統", en: "Shopping Cart" },
+        content: {
+          "zh-TW": `## 購物車系統
+
+結合**字典**和**物件導向**，模擬購物車功能：
+- 新增商品（含數量）
+- 移除商品
+- 計算總金額與折扣
+- 列印購物明細`,
+          en: `## Shopping Cart
+
+Combines **dictionaries** and **OOP** to simulate a shopping cart:
+- Add items with quantity
+- Remove items
+- Calculate total with discount
+- Print receipt`,
+        },
+        defaultCode: `class ShoppingCart:
+    def __init__(self):
+        self.items = {}  # {name: {"price": p, "qty": q}}
+
+    def add(self, name, price, qty=1):
+        if name in self.items:
+            self.items[name]["qty"] += qty
+        else:
+            self.items[name] = {"price": price, "qty": qty}
+        print(f"已加入：{name} x{qty}")
+
+    def remove(self, name):
+        if name in self.items:
+            del self.items[name]
+            print(f"已移除：{name}")
+
+    def total(self, discount=1.0):
+        return sum(v["price"] * v["qty"] for v in self.items.values()) * discount
+
+    def display(self):
+        print("\\n===== 購物車 =====")
+        for name, info in self.items.items():
+            line = info["price"] * info["qty"]
+            price_s = "NT$" + str(info['price'])
+            line_s  = "NT$" + str(line)
+            print(f"  {name:<14} {price_s:>10} x{info['qty']} = {line_s:>10}")
+        total_s = "NT$" + str(int(self.total()))
+        print(f"  {'小計':>28}: {total_s}")
+
+cart = ShoppingCart()
+cart.add("MacBook Pro", 58900)
+cart.add("滑鼠", 1200, 2)
+cart.add("鍵盤", 2500)
+cart.display()
+print("九折優惠：NT$" + str(int(cart.total(0.9))))`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 update_qty(name, qty) 方法，更新指定商品的數量。若 qty 設為 0 則自動移除該商品。",
+            en: "Add an update_qty(name, qty) method. Automatically remove the item if qty is set to 0.",
+          },
+          hint: {
+            "zh-TW": "先判斷 name 是否存在，若 qty == 0 則呼叫 remove()，否則更新 qty",
+            en: "Check if name exists; if qty == 0 call remove(), otherwise update qty",
+          },
+          answer: `def update_qty(self, name, qty):
+    if name not in self.items:
+        print(f"{name} 不在購物車中"); return
+    if qty == 0:
+        self.remove(name)
+    else:
+        self.items[name]["qty"] = qty
+        print(f"已更新：{name} 數量改為 {qty}")`,
+        },
+      },
+      {
+        id: "grade-statistics",
+        title: { "zh-TW": "成績統計系統", en: "Grade Statistics" },
+        content: {
+          "zh-TW": `## 成績統計系統
+
+整合**清單**和**字典**，分析班級成績分布：
+- 計算平均、最高、最低分
+- 統計各等第（A/B/C/D/F）人數
+- 找出不及格學生名單`,
+          en: `## Grade Statistics System
+
+Integrates **lists** and **dictionaries** to analyze class grade distribution:
+- Calculate average, max, min
+- Count students per grade level (A/B/C/D/F)
+- List failing students`,
+        },
+        defaultCode: `def analyze_grades(students):
+    scores = [s["score"] for s in students]
+    n = len(scores)
+    print(f"人數: {n}  平均: {sum(scores)/n:.1f}  最高: {max(scores)}  最低: {min(scores)}")
+
+    buckets = {"A(90+)": 0, "B(80-89)": 0, "C(70-79)": 0, "D(60-69)": 0, "F(<60)": 0}
+    for s in scores:
+        if s >= 90:   buckets["A(90+)"] += 1
+        elif s >= 80: buckets["B(80-89)"] += 1
+        elif s >= 70: buckets["C(70-79)"] += 1
+        elif s >= 60: buckets["D(60-69)"] += 1
+        else:         buckets["F(<60)"] += 1
+
+    print("\\n等第分布:")
+    for grade, cnt in buckets.items():
+        print(f"  {grade}: {'█' * cnt} ({cnt}人)")
+
+    failing = [s["name"] for s in students if s["score"] < 60]
+    if failing:
+        print(f"\\n不及格名單: {', '.join(failing)}")
+
+students = [
+    {"name": "Alice", "score": 92}, {"name": "Bob",   "score": 78},
+    {"name": "Carol", "score": 55}, {"name": "David", "score": 85},
+    {"name": "Eve",   "score": 63}, {"name": "Frank", "score": 91},
+    {"name": "Grace", "score": 47},
+]
+analyze_grades(students)`,
+        exercise: {
+          question: {
+            "zh-TW": "新增功能：找出並印出高於班級平均分的學生名單。",
+            en: "Add a feature: find and print students who scored above the class average.",
+          },
+          hint: {
+            "zh-TW": "先計算 avg，再用串列生成式篩選 score > avg 的學生",
+            en: "Calculate avg first, then use a list comprehension to filter students with score > avg",
+          },
+          answer: `def above_average(students):
+    avg = sum(s["score"] for s in students) / len(students)
+    top = [s["name"] for s in students if s["score"] > avg]
+    print(f"高於平均({avg:.1f}分): {', '.join(top)}")
+
+above_average(students)`,
+        },
+      },
+      {
+        id: "password-generator",
+        title: { "zh-TW": "密碼生成器", en: "Password Generator" },
+        content: {
+          "zh-TW": `## 密碼生成器
+
+使用 \`random\` 和 \`string\` 模組生成安全密碼：
+- 確保包含大寫、小寫、數字
+- 可選是否含特殊符號
+- 評估密碼強度`,
+          en: `## Password Generator
+
+Uses \`random\` and \`string\` modules to generate secure passwords:
+- Ensures uppercase, lowercase, and digits
+- Optional special symbols
+- Evaluates password strength`,
+        },
+        defaultCode: `import random
+import string
+
+def generate_password(length=12, use_symbols=True):
+    pool = string.ascii_letters + string.digits
+    if use_symbols:
+        pool += "!@#$%^&*()"
+    pwd = [
+        random.choice(string.ascii_uppercase),
+        random.choice(string.ascii_lowercase),
+        random.choice(string.digits),
+    ]
+    if use_symbols:
+        pwd.append(random.choice("!@#$%^&*()"))
+    pwd += random.choices(pool, k=length - len(pwd))
+    random.shuffle(pwd)
+    return "".join(pwd)
+
+def check_strength(pwd):
+    score = sum([
+        len(pwd) >= 8,
+        len(pwd) >= 12,
+        any(c.isupper() for c in pwd),
+        any(c.islower() for c in pwd),
+        any(c.isdigit() for c in pwd),
+        any(c in "!@#$%^&*()" for c in pwd),
+    ])
+    return ["弱","弱","普通","普通","強","強","極強"][score]
+
+for _ in range(5):
+    p = generate_password(14)
+    print(f"{p}  [{check_strength(p)}]")`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 generate_pin(digits=6) 函式，生成不以 0 開頭的純數字 PIN 碼。",
+            en: "Add a generate_pin(digits=6) function that generates a numeric PIN not starting with 0.",
+          },
+          hint: {
+            "zh-TW": "第一位用 random.choice('123456789')，其餘用 random.choices(string.digits)",
+            en: "First digit: random.choice('123456789'); rest: random.choices(string.digits, k=digits-1)",
+          },
+          answer: `def generate_pin(digits=6):
+    first = random.choice("123456789")
+    rest = "".join(random.choices(string.digits, k=digits-1))
+    return first + rest
+
+for _ in range(3):
+    print(f"PIN: {generate_pin()}")`,
+        },
+      },
+      {
+        id: "text-analyzer",
+        title: { "zh-TW": "文字分析器", en: "Text Analyzer" },
+        content: {
+          "zh-TW": `## 文字分析器
+
+結合**字串方法**和**字典**，分析一段文字的統計數據：
+- 字元數、單字數、句子數
+- Top 5 高頻詞（排除停用詞）
+- 找出最長的單字`,
+          en: `## Text Analyzer
+
+Combines **string methods** and **dictionaries** to analyze text statistics:
+- Character count, word count, sentence count
+- Top 5 most frequent words (excluding stop words)
+- Find the longest word`,
+        },
+        defaultCode: `def analyze_text(text):
+    words = text.split()
+    sents = [s for s in text.replace("?",".").replace("!",".").split(".") if s.strip()]
+    print(f"字元數: {len(text)}  單字數: {len(words)}  句子數: {len(sents)}")
+    if sents:
+        print(f"平均每句字數: {len(words)/len(sents):.1f}")
+
+    stop = {"the","a","an","is","in","it","of","and","to","was","for","are"}
+    freq = {}
+    for w in words:
+        w = w.lower().strip(".,!?;:")
+        if w and w not in stop:
+            freq[w] = freq.get(w, 0) + 1
+
+    top5 = sorted(freq.items(), key=lambda x: -x[1])[:5]
+    print("\\nTop 5 高頻詞:")
+    for w, c in top5:
+        print(f"  {w:<15}: {'█'*c} ({c}次)")
+
+    cleaned = [w.strip(".,!?;:") for w in words if w.strip(".,!?;:")]
+    longest = max(cleaned, key=len)
+    print(f"\\n最長單字: '{longest}' ({len(longest)}字元)")
+
+text = """Python is a high-level programming language. Python is versatile and powerful.
+Many developers choose Python for data science, web development, and automation.
+Python has a simple syntax that makes it easy to learn."""
+analyze_text(text)`,
+        exercise: {
+          question: {
+            "zh-TW": "新增功能：計算「詞彙豐富度」（唯一單字數 / 總單字數），並以百分比印出。",
+            en: "Add a feature: calculate vocabulary richness (unique words / total words) and print it as a percentage.",
+          },
+          hint: {
+            "zh-TW": "用 set(cleaned) 取得不重複單字，再除以 len(cleaned) 求百分比",
+            en: "Use set(cleaned) to get unique words, divide by len(cleaned) for the ratio",
+          },
+          answer: `cleaned = [w.lower().strip(".,!?;:") for w in text.split() if w.strip(".,!?;:")]
+unique = len(set(cleaned))
+richness = unique / len(cleaned)
+print(f"唯一單字: {unique}  詞彙豐富度: {richness:.1%}")`,
+        },
+      },
+    ],
+  },
 ];
 
 export default chapters;

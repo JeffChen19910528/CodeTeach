@@ -42,16 +42,16 @@ npm run dev
 
 | # | 語言 | 執行方式 | 需要網路 | 內建課程 | 線上擴充 |
 |---|------|---------|---------|---------|---------|
-| 1 | Python | WebAssembly (Pyodide) | 首次載入 | 22 課 | ✅ |
-| 2 | C | Wandbox 雲端 API | ✅ | 16 課 | ✅ |
-| 3 | Java | Wandbox 雲端 API | ✅ | 21 課 | ✅ |
-| 4 | C++ | Wandbox 雲端 API | ✅ | 21 課 | ✅ |
-| 5 | C# | Wandbox 雲端 API | ✅ | 21 課 | ✅ |
-| 6 | JavaScript | 瀏覽器原生執行 | ❌ 完全離線 | 20 課 | ✅ |
-| 7 | Visual Basic | Wandbox（VB→C# 轉譯）| ✅ | 13 課 | ✅ |
-| 8 | R | WebAssembly (WebR) | 首次載入 | 10 課 | ✅ |
-| 9 | SQL | Wandbox (SQLite) | ✅ | 14 課 | ✅ |
-| 10 | Delphi | Wandbox (Free Pascal) | ✅ | 13 課 | ✅ |
+| 1 | Python | WebAssembly (Pyodide) | 首次載入 | 27 課 | ✅ |
+| 2 | C | Wandbox 雲端 API | ✅ | 21 課 | ✅ |
+| 3 | Java | Wandbox 雲端 API | ✅ | 26 課 | ✅ |
+| 4 | C++ | Wandbox 雲端 API | ✅ | 26 課 | ✅ |
+| 5 | C# | Wandbox 雲端 API | ✅ | 26 課 | ✅ |
+| 6 | JavaScript | 瀏覽器原生執行 | ❌ 完全離線 | 25 課 | ✅ |
+| 7 | Visual Basic | Wandbox（VB→C# 轉譯）| ✅ | 18 課 | ✅ |
+| 8 | R | WebAssembly (WebR) | 首次載入 | 15 課 | ✅ |
+| 9 | SQL | Wandbox (SQLite) | ✅ | 19 課 | ✅ |
+| 10 | Delphi | Wandbox (Free Pascal) | ✅ | 18 課 | ✅ |
 
 > **線上擴充**：程式啟動時若偵測到網路，會自動從 GitHub 拉取 `content-updates.json`，新增進階課程、演算法實作、教科書經典範例等內容，快取 24 小時。
 
@@ -74,6 +74,7 @@ npm run dev
 | **經典演算法** | 河內塔（遞迴）、老鼠走迷宮（回溯）、八皇后問題（回溯）| 全部 |
 | **設計模式** | 工廠模式、單例模式、觀察者模式 | Python / JS / Java / C++ / C# |
 | **SQL 演算法題** | 找重複資料、第 N 高薪、視窗排名、累計加總、樞紐分析、遞迴 CTE、連續區間 | SQL |
+| **實用案例** | 5 個貼近日常的完整專題（BMI 計算、購物車、成績統計、密碼產生器等） | 全部 |
 
 ### 線上擴充課程（有網路自動載入）
 
@@ -126,8 +127,11 @@ npm install
 # 啟動開發伺服器（瀏覽器模式，不需 Rust）
 npm run dev
 
-# 執行所有單元測試
+# 執行所有單元測試（6 個測試檔，共 161 個測試）
 npx vitest run
+
+# 執行單一測試檔
+npx vitest run src/test/transpiler.test.ts
 
 # 測試監聽模式（開發時使用）
 npm run test:watch
@@ -138,6 +142,17 @@ npm run tauri dev
 # 打包桌面應用（需 Rust）
 npm run tauri build
 ```
+
+### 測試覆蓋範圍
+
+| 測試檔 | 涵蓋功能 | 測試數 |
+|--------|---------|--------|
+| `runner.test.ts` | JavaScript 執行引擎（console.log/error、語法/執行期錯誤）、SQL mock、C/Java/C++/C#/VB/Delphi mock | 21 |
+| `transpiler.test.ts` | `preprocessJava`、`preprocessSQL`、`mapType`、`transpileParams`、`transpileExpr`、`transpileVBtoCS` 整合 | 50 |
+| `content.test.ts` | 10 種語言所有課程結構（章節、課程、中英文標題/內容、defaultCode） | 51 |
+| `i18n.test.ts` | localStorage 語系切換、zh-TW.json / en.json 結構驗證 | 7 |
+| `contentUpdater.test.ts` | `mergeChapters`、`getDynamicChapters` 快取邏輯、`fetchContentUpdates` 離線/更新行為 | 14 |
+| `settings.test.ts` | 預設值、顏色格式、localStorage 存取、輸出視窗高度夾鉗 | 18 |
 
 ---
 
@@ -174,11 +189,12 @@ code-teaching/
 │   │   ├── LessonPage     教學主頁面（輸出視窗可拖曳調整高度）
 │   │   └── Playground     自由練習沙箱
 │   └── test/
-│       ├── runner.test.ts
-│       ├── content.test.ts
-│       ├── i18n.test.ts
-│       ├── contentUpdater.test.ts
-│       └── settings.test.ts
+│       ├── runner.test.ts          執行引擎（JS 邊界案例、SQL、雲端語言 mock）
+│       ├── transpiler.test.ts      VB→C# 轉譯器全方位單元測試
+│       ├── content.test.ts         所有語言課程結構完整性
+│       ├── i18n.test.ts            語系切換與 locale JSON 驗證
+│       ├── contentUpdater.test.ts  mergeChapters、快取、fetchContentUpdates
+│       └── settings.test.ts        設定預設值、localStorage 持久化
 ```
 
 ---

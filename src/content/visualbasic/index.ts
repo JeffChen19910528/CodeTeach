@@ -1671,6 +1671,376 @@ End Module`,
       },
     ],
   },
+  {
+    id: "practical-cases",
+    title: { "zh-TW": "實用案例", en: "Practical Cases" },
+    lessons: [
+      {
+        id: "bmi-calculator",
+        title: { "zh-TW": "BMI 計算器", en: "BMI Calculator" },
+        content: {
+          "zh-TW": `## BMI 計算器
+
+BMI = 體重(kg) / 身高(m)²
+
+結合 VB.NET 的**函式**、**條件判斷**和**格式化輸出**。`,
+          en: `## BMI Calculator
+
+BMI = weight(kg) / height(m)²
+
+Combines VB.NET **functions**, **conditionals**, and **formatted output**.`,
+        },
+        defaultCode: `Module Program
+    Function CalcBMI(weightKg As Double, heightCm As Double) As Double
+        Dim h As Double = heightCm / 100
+        Return Math.Round(weightKg / (h * h), 1)
+    End Function
+
+    Function ClassifyBMI(bmi As Double) As String
+        If bmi < 18.5 Then Return "過輕"
+        If bmi < 25   Then Return "正常"
+        If bmi < 30   Then Return "過重"
+        Return "肥胖"
+    End Function
+
+    Sub Main()
+        Dim people(,) As Object = {
+            {"Alice", 50.0, 165.0},
+            {"Bob",   85.0, 175.0},
+            {"Carol", 70.0, 160.0},
+            {"David", 60.0, 180.0}
+        }
+
+        Console.WriteLine($"{"姓名",-8} {"體重",6} {"身高",6} {"BMI",6} 分類")
+        Console.WriteLine(New String("-"c, 38))
+        For i As Integer = 0 To 3
+            Dim bmi As Double = CalcBMI(people(i,1), people(i,2))
+            Console.WriteLine($"{people(i,0),-8} {people(i,1),4}kg {people(i,2),4}cm {bmi,6:F1} {ClassifyBMI(bmi)}")
+        Next
+    End Sub
+End Module`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 BMIAdvice(bmi As Double) As String 函式，根據分類回傳健康建議字串。",
+            en: "Add a BMIAdvice(bmi As Double) As String function that returns health advice based on BMI.",
+          },
+          hint: {
+            "zh-TW": "用 If/ElseIf 判斷 bmi 範圍，回傳不同字串",
+            en: "Use If/ElseIf to check the bmi range and return different strings",
+          },
+          answer: `Function BMIAdvice(bmi As Double) As String
+    If bmi < 18.5 Then Return "建議增加營養攝取"
+    If bmi < 25   Then Return "繼續保持健康生活"
+    If bmi < 30   Then Return "建議適量運動"
+    Return "建議諮詢醫師"
+End Function`,
+        },
+      },
+      {
+        id: "grade-classifier",
+        title: { "zh-TW": "成績分類系統", en: "Grade Classification System" },
+        content: {
+          "zh-TW": `## 成績分類系統
+
+使用 VB.NET **陣列**和迴圈分析班級成績：
+- 計算平均、最高、最低分
+- 統計各等第人數
+- 找出不及格名單`,
+          en: `## Grade Classification System
+
+Uses VB.NET **arrays** and loops to analyze class grades:
+- Calculate average, max, min
+- Count by grade level
+- List failing students`,
+        },
+        defaultCode: `Module Program
+    Sub Main()
+        Dim names()  As String = {"Alice","Bob","Carol","David","Eve","Frank","Grace"}
+        Dim scores() As Integer = {92, 78, 55, 85, 63, 91, 47}
+        Dim n As Integer = scores.Length
+
+        Dim total As Integer = 0
+        Dim maxS As Integer = scores(0)
+        Dim minS As Integer = scores(0)
+        For Each s As Integer In scores
+            total += s
+            If s > maxS Then maxS = s
+            If s < minS Then minS = s
+        Next
+        Console.WriteLine($"平均: {total/n:F1}  最高: {maxS}  最低: {minS}")
+
+        ' 等第統計
+        Dim counts(4) As Integer
+        Dim labels() As String = {"A(90+)","B(80-89)","C(70-79)","D(60-69)","F(<60)"}
+        For Each s As Integer In scores
+            If    s >= 90 Then counts(0) += 1
+            ElseIf s >= 80 Then counts(1) += 1
+            ElseIf s >= 70 Then counts(2) += 1
+            ElseIf s >= 60 Then counts(3) += 1
+            Else                counts(4) += 1
+            End If
+        Next
+        Console.WriteLine(vbCrLf & "等第分布:")
+        For i As Integer = 0 To 4
+            Console.WriteLine($"  {labels(i)}: {counts(i)} 人")
+        Next
+
+        ' 不及格名單
+        Console.Write(vbCrLf & "不及格: ")
+        For i As Integer = 0 To n-1
+            If scores(i) < 60 Then Console.Write(names(i) & " ")
+        Next
+        Console.WriteLine()
+    End Sub
+End Module`,
+        exercise: {
+          question: {
+            "zh-TW": "新增功能：找出並印出高於班級平均分的學生姓名。",
+            en: "Add a feature: find and print students who scored above the class average.",
+          },
+          hint: {
+            "zh-TW": "先計算 avg = total / n，再用 For 迴圈找出 scores(i) > avg 的學生",
+            en: "Calculate avg = total / n first, then loop to find students where scores(i) > avg",
+          },
+          answer: `Dim avg As Double = total / n
+Console.Write(vbCrLf & "高於平均: ")
+For i As Integer = 0 To n-1
+    If scores(i) > avg Then Console.Write(names(i) & " ")
+Next`,
+        },
+      },
+      {
+        id: "fibonacci-series",
+        title: { "zh-TW": "費波那契數列", en: "Fibonacci Series" },
+        content: {
+          "zh-TW": `## 費波那契數列
+
+用三種方法生成費波那契數列：
+1. **迭代法**：迴圈，最高效
+2. **遞迴法**：最直觀，但重複計算多
+3. **記憶化遞迴**：遞迴 + 快取，兼顧清晰與效率`,
+          en: `## Fibonacci Series
+
+Generate Fibonacci numbers in three ways:
+1. **Iterative**: loop, most efficient
+2. **Recursive**: intuitive but redundant
+3. **Memoized**: recursion + cache, balance of clarity and efficiency`,
+        },
+        defaultCode: `Module Program
+    ' 方法1：迭代
+    Function FibIterative(n As Integer) As Long
+        If n <= 1 Then Return n
+        Dim a As Long = 0, b As Long = 1
+        For i As Integer = 2 To n
+            Dim c As Long = a + b
+            a = b : b = c
+        Next
+        Return b
+    End Function
+
+    ' 方法2：遞迴
+    Function FibRecursive(n As Integer) As Long
+        If n <= 1 Then Return n
+        Return FibRecursive(n-1) + FibRecursive(n-2)
+    End Function
+
+    Sub Main()
+        Console.WriteLine("費波那契數列 F(0) ~ F(15):")
+        Console.Write("  ")
+        For i As Integer = 0 To 15
+            Console.Write($"{FibIterative(i)} ")
+        Next
+        Console.WriteLine()
+
+        Console.WriteLine(vbCrLf & "個別計算:")
+        For Each n As Integer In {5, 10, 20, 30}
+            Console.WriteLine($"  F({n}) = {FibIterative(n)}")
+        Next
+
+        ' 遞迴版（小 n）
+        Console.WriteLine(vbCrLf & "遞迴驗證 F(10) = " & FibRecursive(10))
+    End Sub
+End Module`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 IsFibonacci(n As Long) As Boolean 函式，判斷一個數字是否為費波那契數（不需要生成整個數列）。",
+            en: "Add an IsFibonacci(n As Long) As Boolean function that checks if a number is a Fibonacci number without generating the whole sequence.",
+          },
+          hint: {
+            "zh-TW": "一個數 n 是費波那契數，若且唯若 5n²+4 或 5n²-4 是完全平方數",
+            en: "A number n is Fibonacci if and only if 5n²+4 or 5n²-4 is a perfect square",
+          },
+          answer: `Function IsPerfectSquare(n As Long) As Boolean
+    Dim s As Long = CLng(Math.Sqrt(n))
+    Return s * s = n
+End Function
+Function IsFibonacci(n As Long) As Boolean
+    Return IsPerfectSquare(5*n*n + 4) OrElse IsPerfectSquare(5*n*n - 4)
+End Function`,
+        },
+      },
+      {
+        id: "shopping-list",
+        title: { "zh-TW": "購物清單管理", en: "Shopping List Manager" },
+        content: {
+          "zh-TW": `## 購物清單管理
+
+使用 VB.NET **List(Of T)** 管理購物清單：
+- 新增、移除商品
+- 計算總金額
+- 按名稱排序`,
+          en: `## Shopping List Manager
+
+Uses VB.NET **List(Of T)** to manage a shopping list:
+- Add and remove items
+- Calculate total
+- Sort by name`,
+        },
+        defaultCode: `Imports System.Collections.Generic
+
+Module Program
+    Structure ShopItem
+        Dim Name  As String
+        Dim Price As Double
+        Dim Qty   As Integer
+    End Structure
+
+    Sub PrintList(items As List(Of ShopItem))
+        Console.WriteLine(vbCrLf & "===== 購物清單 =====")
+        Dim total As Double = 0
+        For Each item In items
+            Dim subtotal As Double = item.Price * item.Qty
+            Console.WriteLine($"  {item.Name,-12} {item.Price,6:F0} 元 x{item.Qty} = {subtotal:F0} 元")
+            total += subtotal
+        Next
+        Console.WriteLine($"  {"小計",-24}: {total:F0} 元")
+    End Sub
+
+    Sub Main()
+        Dim list As New List(Of ShopItem)
+        list.Add(New ShopItem With {.Name="MacBook Pro", .Price=58900, .Qty=1})
+        list.Add(New ShopItem With {.Name="無線滑鼠",   .Price=1200,  .Qty=2})
+        list.Add(New ShopItem With {.Name="機械鍵盤",   .Price=2500,  .Qty=1})
+        list.Add(New ShopItem With {.Name="螢幕",       .Price=8900,  .Qty=1})
+
+        PrintList(list)
+
+        ' 移除第一個商品
+        list.RemoveAt(0)
+        Console.WriteLine(vbCrLf & "移除 MacBook Pro 後:")
+        PrintList(list)
+    End Sub
+End Module`,
+        exercise: {
+          question: {
+            "zh-TW": "新增功能：按金額（單價 × 數量）從高到低排序後印出清單。",
+            en: "Add a feature: sort and print the list by subtotal (price × qty) in descending order.",
+          },
+          hint: {
+            "zh-TW": "用 list.Sort(Function(a,b) (b.Price*b.Qty).CompareTo(a.Price*a.Qty)) 排序",
+            en: "Use list.Sort(Function(a,b) (b.Price*b.Qty).CompareTo(a.Price*a.Qty)) to sort",
+          },
+          answer: `list.Sort(Function(a, b)
+    Return (b.Price * b.Qty).CompareTo(a.Price * a.Qty)
+End Function)
+PrintList(list)`,
+        },
+      },
+      {
+        id: "prime-checker",
+        title: { "zh-TW": "質數判斷與生成", en: "Prime Checker and Generator" },
+        content: {
+          "zh-TW": `## 質數判斷與生成
+
+使用 VB.NET 實作：
+- 試除法判斷質數
+- 埃拉托斯特尼篩法生成 N 以內所有質數
+- 孿生質數搜尋`,
+          en: `## Prime Checker and Generator
+
+Implements in VB.NET:
+- Trial division to check primes
+- Sieve of Eratosthenes for all primes up to N
+- Twin prime search`,
+        },
+        defaultCode: `Module Program
+    Function IsPrime(n As Integer) As Boolean
+        If n < 2 Then Return False
+        If n = 2 Then Return True
+        If n Mod 2 = 0 Then Return False
+        Dim i As Integer = 3
+        Do While i * i <= n
+            If n Mod i = 0 Then Return False
+            i += 2
+        Loop
+        Return True
+    End Function
+
+    Function Sieve(limit As Integer) As List(Of Integer)
+        Dim isP(limit) As Boolean
+        Array.Fill(isP, True)
+        isP(0) = False : isP(1) = False
+        Dim i As Integer = 2
+        Do While i * i <= limit
+            If isP(i) Then
+                Dim j As Integer = i * i
+                Do While j <= limit
+                    isP(j) = False
+                    j += i
+                Loop
+            End If
+            i += 1
+        Loop
+        Dim primes As New List(Of Integer)
+        For k As Integer = 2 To limit
+            If isP(k) Then primes.Add(k)
+        Next
+        Return primes
+    End Function
+
+    Sub Main()
+        ' 單一判斷
+        For Each n As Integer In {2, 7, 15, 17, 100, 97}
+            Console.WriteLine($"{n,4} 是質數: {IsPrime(n)}")
+        Next
+
+        ' 100 以內的質數
+        Dim primes = Sieve(100)
+        Console.WriteLine($"{vbCrLf}100 以內共 {primes.Count} 個質數:")
+        Console.WriteLine(String.Join(", ", primes))
+
+        ' 孿生質數
+        Console.WriteLine(vbCrLf & "孿生質數對:")
+        For i As Integer = 0 To primes.Count - 2
+            If primes(i+1) - primes(i) = 2 Then
+                Console.Write($"({primes(i)},{primes(i+1)}) ")
+            End If
+        Next
+        Console.WriteLine()
+    End Sub
+End Module`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 GoldBach(n As Integer) As String 函式，驗證哥德巴赫猜想：任意大於 2 的偶數可以表示為兩個質數之和，找出一組並回傳字串（如 \"10 = 3 + 7\"）。",
+            en: "Add a GoldBach(n As Integer) As String function to verify Goldbach's conjecture: any even number > 2 is the sum of two primes. Find one pair and return it as a string (e.g. \"10 = 3 + 7\").",
+          },
+          hint: {
+            "zh-TW": "遍歷 2 到 n/2，若 i 和 n-i 都是質數則找到答案",
+            en: "Loop from 2 to n/2; if both i and n-i are prime, you found the pair",
+          },
+          answer: `Function GoldBach(n As Integer) As String
+    For i As Integer = 2 To n \\ 2
+        If IsPrime(i) AndAlso IsPrime(n - i) Then
+            Return $"{n} = {i} + {n-i}"
+        End If
+    Next
+    Return "找不到"
+End Function
+Console.WriteLine(GoldBach(28)) ' 28 = 5 + 23`,
+        },
+      },
+    ],
+  },
 ];
 
 export default chapters;

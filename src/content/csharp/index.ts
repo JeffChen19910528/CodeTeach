@@ -2282,6 +2282,411 @@ class Program{static void Main(){
       },
     ],
   },
+  {
+    id: "practical-cases",
+    title: { "zh-TW": "實用案例", en: "Practical Cases" },
+    lessons: [
+      {
+        id: "todo-list",
+        title: { "zh-TW": "待辦事項清單", en: "Todo List" },
+        content: {
+          "zh-TW": `## 待辦事項清單
+
+使用 C# **List\`<T>\`** 和**類別**管理待辦事項：
+- 新增、完成、刪除任務
+- 依狀態篩選
+- 統計完成率`,
+          en: `## Todo List
+
+Uses C# **List\`<T>\`** and **classes** to manage tasks:
+- Add, complete, remove tasks
+- Filter by status
+- Track completion rate`,
+        },
+        defaultCode: `using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class Todo {
+    public int    Id    { get; set; }
+    public string Title { get; set; }
+    public bool   Done  { get; set; }
+    public string Priority { get; set; }
+}
+
+class TodoList {
+    private List<Todo> todos = new List<Todo>();
+    private int nextId = 1;
+
+    public void Add(string title, string priority = "medium") {
+        todos.Add(new Todo { Id = nextId++, Title = title, Priority = priority });
+        Console.WriteLine($"✅ 新增: {title}");
+    }
+
+    public void Complete(int id) {
+        var t = todos.FirstOrDefault(x => x.Id == id);
+        if (t != null) { t.Done = true; Console.WriteLine($"☑  完成: {t.Title}"); }
+    }
+
+    public void Remove(int id) {
+        var t = todos.FirstOrDefault(x => x.Id == id);
+        if (t != null) { todos.Remove(t); Console.WriteLine($"🗑  刪除: {t.Title}"); }
+    }
+
+    public void Display(string filter = "all") {
+        var list = filter == "done"   ? todos.Where(t => t.Done).ToList()
+                 : filter == "active" ? todos.Where(t => !t.Done).ToList()
+                 : todos;
+        Console.WriteLine($"\\n--- 待辦事項 [{filter}] ---");
+        foreach (var t in list)
+            Console.WriteLine($"  {(t.Done ? "☑" : "☐")} [{t.Id}] {t.Title} ({t.Priority})");
+        Console.WriteLine($"完成率: {todos.Count(t => t.Done)}/{todos.Count}");
+    }
+}
+
+class Program {
+    static void Main() {
+        var list = new TodoList();
+        list.Add("完成作業", "high");
+        list.Add("買雜貨");
+        list.Add("運動 30 分鐘", "high");
+        list.Complete(1);
+        list.Display();
+        list.Display("active");
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 GetByPriority(string level) 方法，回傳指定優先度的任務清單（List<Todo>）。",
+            en: "Add a GetByPriority(string level) method that returns a List<Todo> filtered by the given priority.",
+          },
+          hint: {
+            "zh-TW": "用 todos.Where(t => t.Priority == level).ToList() 篩選",
+            en: "Use todos.Where(t => t.Priority == level).ToList() to filter",
+          },
+          answer: `public List<Todo> GetByPriority(string level) {
+    return todos.Where(t => t.Priority == level).ToList();
+}
+var highPriority = list.GetByPriority("high");
+highPriority.ForEach(t => Console.WriteLine(t.Title));`,
+        },
+      },
+      {
+        id: "bank-account",
+        title: { "zh-TW": "銀行帳戶", en: "Bank Account" },
+        content: {
+          "zh-TW": `## 銀行帳戶
+
+使用 C# **封裝**和**屬性（Property）**實作帶交易紀錄的銀行帳戶：
+- 存款、提款
+- 交易歷史
+- 帳戶摘要`,
+          en: `## Bank Account
+
+Uses C# **encapsulation** and **properties** to implement a bank account with transaction history:
+- Deposit and withdraw
+- Transaction history
+- Account summary`,
+        },
+        defaultCode: `using System;
+using System.Collections.Generic;
+
+class BankAccount {
+    public  string Owner   { get; private set; }
+    private double balance;
+    private List<string> history = new List<string>();
+
+    public double Balance => balance;
+
+    public BankAccount(string owner, double initial) {
+        Owner = owner; balance = initial;
+        history.Add($"開戶，初始餘額 {initial:N0} 元");
+    }
+
+    public void Deposit(double amount) {
+        balance += amount;
+        history.Add($"存款 {amount:N0} 元，餘額 {balance:N0} 元");
+        Console.WriteLine($"存款 {amount:N0} → 餘額 {balance:N0}");
+    }
+
+    public bool Withdraw(double amount) {
+        if (amount > balance) { Console.WriteLine("餘額不足！"); return false; }
+        balance -= amount;
+        history.Add($"提款 {amount:N0} 元，餘額 {balance:N0} 元");
+        Console.WriteLine($"提款 {amount:N0} → 餘額 {balance:N0}");
+        return true;
+    }
+
+    public void PrintStatement() {
+        Console.WriteLine($"\\n=== {Owner} 帳戶明細 ===");
+        for (int i = 0; i < history.Count; i++)
+            Console.WriteLine($"  {i+1}. {history[i]}");
+    }
+}
+
+class Program {
+    static void Main() {
+        var acc = new BankAccount("Alice", 10000);
+        acc.Deposit(5000);
+        acc.Withdraw(3000);
+        acc.Withdraw(20000);
+        acc.PrintStatement();
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 Transfer(BankAccount target, double amount) 方法，實作兩帳戶之間的轉帳，並在兩個帳戶各記錄一筆轉帳紀錄。",
+            en: "Add a Transfer(BankAccount target, double amount) method that transfers funds between accounts and logs the transaction in both histories.",
+          },
+          hint: {
+            "zh-TW": "先呼叫 Withdraw 確認成功，再呼叫 target.Deposit，並在兩個 history 各新增一筆記錄",
+            en: "Call Withdraw first to confirm success, then call target.Deposit, and add a record to both histories",
+          },
+          answer: `public bool Transfer(BankAccount target, double amount) {
+    if (!Withdraw(amount)) return false;
+    target.Deposit(amount);
+    Console.WriteLine($"轉帳 {amount:N0} 元: {Owner} → {target.Owner}");
+    return true;
+}`,
+        },
+      },
+      {
+        id: "grade-calculator",
+        title: { "zh-TW": "成績計算器", en: "Grade Calculator" },
+        content: {
+          "zh-TW": `## 成績計算器
+
+使用 C# **LINQ** 分析學生成績，展示函數式程式設計風格：
+- 計算平均、最高、最低
+- 等第統計
+- 不及格名單`,
+          en: `## Grade Calculator
+
+Uses C# **LINQ** to analyze student grades, showcasing functional programming:
+- Calculate average, max, min
+- Grade distribution
+- Failing students list`,
+        },
+        defaultCode: `using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class Program {
+    static string GetGrade(int score) {
+        if (score >= 90) return "A";
+        if (score >= 80) return "B";
+        if (score >= 70) return "C";
+        if (score >= 60) return "D";
+        return "F";
+    }
+
+    static void Main() {
+        var students = new List<(string Name, int Score)> {
+            ("Alice",92), ("Bob",78), ("Carol",55),
+            ("David",85), ("Eve",63), ("Frank",91), ("Grace",47)
+        };
+
+        double avg = students.Average(s => s.Score);
+        Console.WriteLine($"人數: {students.Count}  平均: {avg:F1}  " +
+            $"最高: {students.Max(s => s.Score)}  最低: {students.Min(s => s.Score)}");
+
+        // 等第分布
+        var byGrade = students.GroupBy(s => GetGrade(s.Score))
+                              .OrderBy(g => g.Key);
+        Console.WriteLine("\\n等第分布:");
+        foreach (var g in byGrade)
+            Console.WriteLine($"  {g.Key}: {g.Count()} 人 - {string.Join(", ", g.Select(s => s.Name))}");
+
+        // 不及格
+        var failing = students.Where(s => s.Score < 60).Select(s => s.Name);
+        Console.WriteLine($"\\n不及格: {string.Join(", ", failing)}");
+
+        // 高於平均
+        var aboveAvg = students.Where(s => s.Score > avg).Select(s => s.Name);
+        Console.WriteLine($"高於平均: {string.Join(", ", aboveAvg)}");
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "用 LINQ 找出成績最高的學生（姓名和分數），以及排名前 3 名的學生清單。",
+            en: "Use LINQ to find the top-scoring student (name and score), and the top 3 students by score.",
+          },
+          hint: {
+            "zh-TW": "用 MaxBy / OrderByDescending + Take(3) 取前三名",
+            en: "Use MaxBy / OrderByDescending + Take(3) for the top 3",
+          },
+          answer: `var top = students.OrderByDescending(s => s.Score).First();
+Console.WriteLine($"第一名: {top.Name} ({top.Score}分)");
+var top3 = students.OrderByDescending(s => s.Score).Take(3);
+foreach (var s in top3) Console.WriteLine($"  {s.Name}: {s.Score}");`,
+        },
+      },
+      {
+        id: "temperature-converter",
+        title: { "zh-TW": "溫度轉換器", en: "Temperature Converter" },
+        content: {
+          "zh-TW": `## 溫度轉換器
+
+使用 C# **列舉（enum）** 和**字典**實作型別安全的溫度轉換器，支援攝氏、華氏、克氏互轉。`,
+          en: `## Temperature Converter
+
+Uses C# **enum** and **dictionary** to implement a type-safe temperature converter supporting Celsius, Fahrenheit, and Kelvin.`,
+        },
+        defaultCode: `using System;
+using System.Collections.Generic;
+
+enum TempUnit { Celsius, Fahrenheit, Kelvin }
+
+class TemperatureConverter {
+    public static double Convert(double value, TempUnit from, TempUnit to) {
+        // 先轉成攝氏
+        double celsius = from switch {
+            TempUnit.Celsius    => value,
+            TempUnit.Fahrenheit => (value - 32) * 5.0 / 9.0,
+            TempUnit.Kelvin     => value - 273.15,
+            _ => throw new ArgumentException()
+        };
+        // 再轉成目標單位
+        return to switch {
+            TempUnit.Celsius    => celsius,
+            TempUnit.Fahrenheit => celsius * 9.0 / 5.0 + 32,
+            TempUnit.Kelvin     => celsius + 273.15,
+            _ => throw new ArgumentException()
+        };
+    }
+
+    public static string Format(double value, TempUnit unit) {
+        string sym = unit switch {
+            TempUnit.Celsius    => "°C",
+            TempUnit.Fahrenheit => "°F",
+            TempUnit.Kelvin     => "K",
+            _ => ""
+        };
+        return $"{value:F2}{sym}";
+    }
+}
+
+class Program {
+    static void Main() {
+        var samples = new[] {
+            (0.0, TempUnit.Celsius),
+            (100.0, TempUnit.Celsius),
+            (98.6, TempUnit.Fahrenheit),
+            (300.0, TempUnit.Kelvin),
+        };
+        foreach (var (v, u) in samples) {
+            double c = TemperatureConverter.Convert(v, u, TempUnit.Celsius);
+            double f = TemperatureConverter.Convert(v, u, TempUnit.Fahrenheit);
+            double k = TemperatureConverter.Convert(v, u, TempUnit.Kelvin);
+            Console.WriteLine($"{TemperatureConverter.Format(v,u),12} = {c:F2}°C / {f:F2}°F / {k:F2}K");
+        }
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增靜態方法 GetDescription(double celsius)，根據攝氏溫度回傳描述字串（如「冰點」、「舒適」、「沸點」）。",
+            en: "Add a static method GetDescription(double celsius) that returns a description string based on the Celsius value.",
+          },
+          hint: {
+            "zh-TW": "用 switch expression 或 if/else if 判斷攝氏溫度範圍",
+            en: "Use a switch expression or if/else if to check the Celsius range",
+          },
+          answer: `public static string GetDescription(double c) => c switch {
+    <= 0    => "冰點或以下",
+    <= 15   => "偏冷",
+    <= 26   => "舒適室溫",
+    <= 35   => "偏熱",
+    _       => "高溫危險"
+};`,
+        },
+      },
+      {
+        id: "contact-book",
+        title: { "zh-TW": "通訊錄", en: "Contact Book" },
+        content: {
+          "zh-TW": `## 通訊錄
+
+使用 C# **Dictionary** 和 **LINQ** 實作通訊錄：
+- 新增、刪除、搜尋聯絡人
+- 按名字排序
+- 模糊搜尋`,
+          en: `## Contact Book
+
+Uses C# **Dictionary** and **LINQ** to implement a contact book:
+- Add, delete, search contacts
+- Sort by name
+- Fuzzy search`,
+        },
+        defaultCode: `using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class Contact {
+    public string Name  { get; set; }
+    public string Phone { get; set; }
+    public string Email { get; set; }
+    public override string ToString() => $"{Name,-12} {Phone,-14} {Email}";
+}
+
+class ContactBook {
+    private Dictionary<string, Contact> contacts = new();
+
+    public void Add(Contact c) {
+        contacts[c.Name] = c;
+        Console.WriteLine($"已新增: {c.Name}");
+    }
+
+    public void Remove(string name) {
+        if (contacts.Remove(name)) Console.WriteLine($"已刪除: {name}");
+        else Console.WriteLine($"找不到: {name}");
+    }
+
+    public List<Contact> Search(string keyword) =>
+        contacts.Values
+            .Where(c => c.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+                     || c.Phone.Contains(keyword)
+                     || c.Email.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(c => c.Name)
+            .ToList();
+
+    public void DisplayAll() {
+        Console.WriteLine($"\\n=== 通訊錄 ({contacts.Count} 人) ===");
+        foreach (var c in contacts.Values.OrderBy(c => c.Name))
+            Console.WriteLine($"  {c}");
+    }
+}
+
+class Program {
+    static void Main() {
+        var book = new ContactBook();
+        book.Add(new Contact { Name="Alice",  Phone="0912-345-678", Email="alice@example.com" });
+        book.Add(new Contact { Name="Bob",    Phone="0923-456-789", Email="bob@example.com"   });
+        book.Add(new Contact { Name="Carol",  Phone="0934-567-890", Email="carol@work.com"    });
+        book.DisplayAll();
+        Console.WriteLine("\\n搜尋 'ali':");
+        book.Search("ali").ForEach(c => Console.WriteLine($"  {c}"));
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 Update(string name, string phone, string email) 方法，更新已存在聯絡人的電話和信箱。若找不到則印出提示。",
+            en: "Add an Update(string name, string phone, string email) method that updates an existing contact's phone and email, printing a message if not found.",
+          },
+          hint: {
+            "zh-TW": "先用 contacts.TryGetValue(name, out var c) 確認存在，再更新 Phone 和 Email",
+            en: "Use contacts.TryGetValue(name, out var c) to check existence, then update Phone and Email",
+          },
+          answer: `public void Update(string name, string phone, string email) {
+    if (!contacts.TryGetValue(name, out var c)) {
+        Console.WriteLine($"找不到 {name}"); return;
+    }
+    c.Phone = phone; c.Email = email;
+    Console.WriteLine($"已更新: {c}");
+}`,
+        },
+      },
+    ],
+  },
 ];
 
 export default chapters;

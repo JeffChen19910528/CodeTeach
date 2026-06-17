@@ -19,12 +19,12 @@ const WANDBOX_COMPILER: Partial<Record<LanguageId, string>> = {
 };
 
 // Java: Wandbox 預設存檔為 prog.java，public class 會與檔名不符
-function preprocessJava(code: string): string {
+export function preprocessJava(code: string): string {
   return code.replace(/\bpublic\s+(class\s)/g, "$1");
 }
 
 // Visual Basic → C# 轉譯器（支援教學常用語法）
-function transpileVBtoCS(vb: string): string {
+export function transpileVBtoCS(vb: string): string {
   const lines = vb.split("\n");
   const out: string[] = ["using System;", "using System.Collections.Generic;", ""];
   let indent = 0;
@@ -130,7 +130,7 @@ function transpileVBtoCS(vb: string): string {
       if (m) {
         const [, v, start, end, step] = m;
         const stepNum = step ? transpileExpr(step) : "1";
-        const op = stepNum === "1" ? "++" : `+= ${stepNum}`;
+        const op = stepNum === "1" ? "++" : ` += ${stepNum}`;
         out.push(pad() + `for (int ${v} = ${transpileExpr(start)}; ${v} <= ${transpileExpr(end)}; ${v}${op}) {`);
       } else {
         out.push(pad() + "for (;;) {");
@@ -166,7 +166,7 @@ function transpileVBtoCS(vb: string): string {
   return out.join("\n");
 }
 
-function mapType(vbType: string): string {
+export function mapType(vbType: string): string {
   const map: Record<string, string> = {
     Integer: "int", Long: "long", Double: "double", Single: "float",
     String: "string", Boolean: "bool", Char: "char", Object: "object",
@@ -175,7 +175,7 @@ function mapType(vbType: string): string {
   return map[vbType] ?? vbType.toLowerCase();
 }
 
-function transpileParams(params: string): string {
+export function transpileParams(params: string): string {
   if (!params.trim()) return "";
   return params.split(",").map(p => {
     const m = p.trim().match(/(\w+)\s+As\s+(\w+)/i);
@@ -183,9 +183,9 @@ function transpileParams(params: string): string {
   }).join(", ");
 }
 
-function transpileExpr(expr: string): string {
+export function transpileExpr(expr: string): string {
   return expr
-    .replace(/\bAnd\b/g, "&&").replace(/\bOr\b/g, "||").replace(/\bNot\b/g, "!")
+    .replace(/\bAnd\b/g, "&&").replace(/\bOr\b/g, "||").replace(/\bNot\b\s*/g, "!")
     .replace(/\bTrue\b/g, "true").replace(/\bFalse\b/g, "false")
     .replace(/\bMod\b/g, "%")
     .replace(/\bCStr\(([^)]+)\)/g, "$1.ToString()")
@@ -199,7 +199,7 @@ function transpileExpr(expr: string): string {
 }
 
 // SQL: 前置 .mode column 讓輸出格式化
-function preprocessSQL(code: string): string {
+export function preprocessSQL(code: string): string {
   return ".headers on\n.mode column\n" + code;
 }
 

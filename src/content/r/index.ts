@@ -1108,6 +1108,317 @@ cat("兩種方法結果相同:", all(fizzBuzzLoop(n) == fizzBuzzVec(n)), "\\n")`
       },
     ],
   },
+  {
+    id: "practical-cases",
+    title: { "zh-TW": "實用案例", en: "Practical Cases" },
+    lessons: [
+      {
+        id: "descriptive-stats",
+        title: { "zh-TW": "描述性統計", en: "Descriptive Statistics" },
+        content: {
+          "zh-TW": `## 描述性統計
+
+使用 R 內建函式計算完整的描述性統計量：
+- 集中趨勢：mean、median、mode
+- 離散程度：sd、var、range、IQR
+- 分布形狀：skewness（偏態）`,
+          en: `## Descriptive Statistics
+
+Uses R built-in functions to compute complete descriptive statistics:
+- Central tendency: mean, median, mode
+- Dispersion: sd, var, range, IQR
+- Shape: skewness`,
+        },
+        defaultCode: `# 模擬班級成績
+set.seed(42)
+scores <- c(85, 92, 78, 95, 88, 62, 74, 91, 83, 79,
+            70, 96, 55, 87, 72, 89, 67, 93, 81, 76)
+
+cat("=== 描述性統計 ===\\n")
+cat(sprintf("樣本數:   %d\\n", length(scores)))
+cat(sprintf("平均數:   %.2f\\n", mean(scores)))
+cat(sprintf("中位數:   %.2f\\n", median(scores)))
+cat(sprintf("標準差:   %.2f\\n", sd(scores)))
+cat(sprintf("變異數:   %.2f\\n", var(scores)))
+cat(sprintf("最小值:   %d\\n",   min(scores)))
+cat(sprintf("最大值:   %d\\n",   max(scores)))
+cat(sprintf("全距:     %d\\n",   diff(range(scores))))
+cat(sprintf("四分位距: %.2f\\n", IQR(scores)))
+cat(sprintf("Q1:       %.2f\\n", quantile(scores, 0.25)))
+cat(sprintf("Q3:       %.2f\\n", quantile(scores, 0.75)))
+
+# 等第分布
+cat("\\n等第分布:\\n")
+grades <- cut(scores, breaks=c(0,59,69,79,89,100),
+              labels=c("F","D","C","B","A"), right=TRUE)
+print(table(grades))
+
+# summary 快速總覽
+cat("\\nsummary():\\n")
+print(summary(scores))`,
+        exercise: {
+          question: {
+            "zh-TW": "計算偏態係數（skewness）：skewness = mean((x - mean(x))³) / sd(x)³，並解釋正偏態與負偏態的意義。",
+            en: "Calculate the skewness: skewness = mean((x - mean(x))³) / sd(x)³, and explain positive vs negative skew.",
+          },
+          hint: {
+            "zh-TW": "skewness <- mean((scores - mean(scores))^3) / sd(scores)^3",
+            en: "skewness <- mean((scores - mean(scores))^3) / sd(scores)^3",
+          },
+          answer: `skewness <- mean((scores - mean(scores))^3) / sd(scores)^3
+cat(sprintf("偏態係數: %.4f\\n", skewness))
+cat(if (skewness > 0) "正偏態（右偏）：右側有長尾\\n" else "負偏態（左偏）：左側有長尾\\n")`,
+        },
+      },
+      {
+        id: "data-frame-ops",
+        title: { "zh-TW": "資料框操作", en: "Data Frame Operations" },
+        content: {
+          "zh-TW": `## 資料框操作
+
+R 的 **data.frame** 是最常用的資料結構，類似 Excel 試算表：
+- 建立與存取資料框
+- 新增/刪除欄位
+- 排序、篩選
+- 群組統計`,
+          en: `## Data Frame Operations
+
+R's **data.frame** is the most-used data structure, similar to an Excel spreadsheet:
+- Create and access data frames
+- Add/remove columns
+- Sort and filter
+- Group statistics`,
+        },
+        defaultCode: `# 建立資料框
+students <- data.frame(
+  name   = c("Alice","Bob","Carol","David","Eve","Frank"),
+  score  = c(92, 78, 55, 85, 63, 91),
+  gender = c("F","M","F","M","F","M"),
+  stringsAsFactors = FALSE
+)
+
+cat("=== 原始資料 ===\\n")
+print(students)
+
+# 新增欄位：等第
+students$grade <- ifelse(students$score >= 90, "A",
+                  ifelse(students$score >= 80, "B",
+                  ifelse(students$score >= 70, "C",
+                  ifelse(students$score >= 60, "D", "F"))))
+
+# 篩選：分數 >= 80
+cat("\\n成績 >= 80 的學生:\\n")
+print(students[students$score >= 80, ])
+
+# 排序：依分數降序
+cat("\\n按分數排序（降序）:\\n")
+print(students[order(-students$score), ])
+
+# 群組統計：依性別
+cat("\\n依性別統計平均分數:\\n")
+print(aggregate(score ~ gender, data=students, FUN=mean))`,
+        exercise: {
+          question: {
+            "zh-TW": "新增一個「通過/不通過」欄位（pass），分數 >= 60 為 TRUE，並計算通過率（%）。",
+            en: "Add a 'pass' column where score >= 60 is TRUE, and calculate the pass rate (%).",
+          },
+          hint: {
+            "zh-TW": "students$pass <- students$score >= 60，通過率 = mean(students$pass) * 100",
+            en: "students$pass <- students$score >= 60; pass rate = mean(students$pass) * 100",
+          },
+          answer: `students$pass <- students$score >= 60
+pass_rate <- mean(students$pass) * 100
+cat(sprintf("通過率: %.1f%%\\n", pass_rate))
+print(table(students$pass))`,
+        },
+      },
+      {
+        id: "linear-regression",
+        title: { "zh-TW": "線性迴歸", en: "Linear Regression" },
+        content: {
+          "zh-TW": `## 線性迴歸
+
+使用 R 的 \`lm()\` 函式建立簡單線性迴歸模型：
+
+\`\`\`r
+model <- lm(y ~ x, data = df)
+\`\`\`
+
+- **截距（Intercept）**：x=0 時 y 的預測值
+- **斜率（Coefficient）**：x 每增加 1，y 的變化量
+- **R²**：模型解釋變異的比例（0~1，越接近 1 越好）`,
+          en: `## Linear Regression
+
+Uses R's \`lm()\` function to build a simple linear regression model:
+
+\`\`\`r
+model <- lm(y ~ x, data = df)
+\`\`\`
+
+- **Intercept**: predicted y when x = 0
+- **Slope (Coefficient)**: change in y per unit increase in x
+- **R²**: proportion of variance explained (0–1, closer to 1 is better)`,
+        },
+        defaultCode: `# 模擬資料：讀書時間 vs 考試成績
+set.seed(123)
+study_hours <- c(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+exam_score  <- 50 + 5 * study_hours + rnorm(10, 0, 5)
+
+df <- data.frame(hours = study_hours, score = exam_score)
+
+# 建立線性迴歸模型
+model <- lm(score ~ hours, data = df)
+
+cat("=== 線性迴歸結果 ===\\n")
+cat(sprintf("截距: %.2f\\n", coef(model)[1]))
+cat(sprintf("斜率: %.2f（每多讀1小時，分數增加 %.2f 分）\\n",
+            coef(model)[2], coef(model)[2]))
+cat(sprintf("R²:   %.4f（模型解釋了 %.1f%% 的變異）\\n",
+            summary(model)$r.squared,
+            summary(model)$r.squared * 100))
+
+# 預測
+new_hours <- data.frame(hours = c(3, 7, 12))
+preds <- predict(model, newdata = new_hours)
+cat("\\n預測值:\\n")
+for (i in 1:nrow(new_hours))
+  cat(sprintf("  讀書 %d 小時 → 預測分數: %.1f\\n", new_hours$hours[i], preds[i]))`,
+        exercise: {
+          question: {
+            "zh-TW": "新增計算**皮爾森相關係數（cor()）**，分析讀書時間與考試成績的線性相關程度，並解釋結果。",
+            en: "Add the **Pearson correlation coefficient (cor())** to analyze the linear relationship between study hours and exam scores, and interpret the result.",
+          },
+          hint: {
+            "zh-TW": "r <- cor(study_hours, exam_score)，r 接近 1 表示強正相關",
+            en: "r <- cor(study_hours, exam_score); r close to 1 means strong positive correlation",
+          },
+          answer: `r <- cor(df$hours, df$score)
+cat(sprintf("皮爾森相關係數: %.4f\\n", r))
+cat(if (abs(r) > 0.8) "強相關\\n" else if (abs(r) > 0.5) "中等相關\\n" else "弱相關\\n")`,
+        },
+      },
+      {
+        id: "data-filter",
+        title: { "zh-TW": "資料篩選與彙總", en: "Data Filtering and Aggregation" },
+        content: {
+          "zh-TW": `## 資料篩選與彙總
+
+使用 R 的向量化運算和 \`apply\` 系列函式高效處理資料：
+- 條件篩選
+- \`apply\` / \`sapply\` / \`lapply\`
+- \`tapply\` 分組統計`,
+          en: `## Data Filtering and Aggregation
+
+Uses R's vectorized operations and \`apply\` family for efficient data processing:
+- Conditional filtering
+- \`apply\` / \`sapply\` / \`lapply\`
+- \`tapply\` for group statistics`,
+        },
+        defaultCode: `# 銷售資料
+sales <- data.frame(
+  product  = c("A","B","C","A","B","C","A","B"),
+  region   = c("北","北","南","南","北","北","南","南"),
+  revenue  = c(1200,850,2300,1800,950,3200,720,1500),
+  units    = c(12, 8, 23, 18, 9, 32, 7, 15)
+)
+
+cat("=== 銷售資料 ===\\n")
+print(sales)
+
+# 篩選：收入 > 1000
+cat("\\n收入 > 1000 的記錄:\\n")
+print(sales[sales$revenue > 1000, ])
+
+# sapply：計算每欄的平均（只針對數值欄）
+cat("\\n數值欄平均:\\n")
+print(sapply(sales[, c("revenue","units")], mean))
+
+# tapply：依產品分組，計算平均收入
+cat("\\n各產品平均收入:\\n")
+print(tapply(sales$revenue, sales$product, mean))
+
+# tapply：依地區分組，計算總收入
+cat("\\n各地區總收入:\\n")
+print(tapply(sales$revenue, sales$region, sum))`,
+        exercise: {
+          question: {
+            "zh-TW": "用 tapply 計算每個產品在每個地區的平均收入（product × region 交叉表），並找出收入最高的組合。",
+            en: "Use tapply to compute average revenue for each product × region combination, then find the highest-revenue combination.",
+          },
+          hint: {
+            "zh-TW": "tapply(sales$revenue, list(sales$product, sales$region), mean) 可產生二維表",
+            en: "tapply(sales$revenue, list(sales$product, sales$region), mean) produces a 2D table",
+          },
+          answer: `cross <- tapply(sales$revenue, list(sales$product, sales$region), mean)
+cat("\\n產品 x 地區 平均收入:\\n")
+print(cross)
+idx <- which(cross == max(cross, na.rm=TRUE), arr.ind=TRUE)
+cat(sprintf("最高: 產品%s x %s地區 = %.0f\\n",
+    rownames(cross)[idx[1]], colnames(cross)[idx[2]], cross[idx]))`,
+        },
+      },
+      {
+        id: "data-visualization",
+        title: { "zh-TW": "資料視覺化概念", en: "Data Visualization Concepts" },
+        content: {
+          "zh-TW": `## 資料視覺化
+
+使用 R 的基礎繪圖（Base R）和文字方式呈現資料分布，以便在主控台環境中理解視覺化的核心概念：
+- 直方圖概念（文字化）
+- 盒鬚圖統計量
+- 散佈圖數據解讀`,
+          en: `## Data Visualization
+
+Uses R base plotting concepts and text-based visualization to understand core visualization ideas in a console environment:
+- Histogram concept (text-based)
+- Box plot statistics
+- Scatter plot data interpretation`,
+        },
+        defaultCode: `# 模擬資料
+set.seed(42)
+data <- round(rnorm(50, mean=75, sd=12))
+data <- pmax(pmin(data, 100), 0)  # 限制在 0~100
+
+cat("=== 文字直方圖 ===\\n")
+breaks <- seq(0, 100, by=10)
+counts <- hist(data, breaks=breaks, plot=FALSE)$counts
+labels <- paste0(breaks[-length(breaks)], "-", breaks[-1])
+for (i in seq_along(counts)) {
+  bar <- paste(rep("█", counts[i]), collapse="")
+  cat(sprintf("  %6s: %s (%d)\\n", labels[i], bar, counts[i]))
+}
+
+cat("\\n=== 盒鬚圖統計量 ===\\n")
+q <- quantile(data, probs=c(0,0.25,0.5,0.75,1))
+iqr <- IQR(data)
+cat(sprintf("  最小值: %d\\n",  q[1]))
+cat(sprintf("  Q1:     %.1f\\n", q[2]))
+cat(sprintf("  中位數: %.1f\\n", q[3]))
+cat(sprintf("  Q3:     %.1f\\n", q[4]))
+cat(sprintf("  最大值: %d\\n",  q[5]))
+cat(sprintf("  IQR:    %.1f\\n", iqr))
+
+# 離群值（超出 Q1-1.5*IQR 或 Q3+1.5*IQR）
+outliers <- data[data < q[2]-1.5*iqr | data > q[4]+1.5*iqr]
+if (length(outliers) > 0) cat(sprintf("  離群值: %s\\n", paste(outliers, collapse=", ")))`,
+        exercise: {
+          question: {
+            "zh-TW": "計算資料的**變異係數（CV = sd / mean × 100%）**，並說明它和標準差的差別（CV 是相對指標，不受量綱影響）。",
+            en: "Calculate the **coefficient of variation (CV = sd / mean × 100%)** and explain how it differs from standard deviation (CV is a relative measure, unit-free).",
+          },
+          hint: {
+            "zh-TW": "cv <- sd(data) / mean(data) * 100",
+            en: "cv <- sd(data) / mean(data) * 100",
+          },
+          answer: `cv <- sd(data) / mean(data) * 100
+cat(sprintf("標準差: %.2f\\n", sd(data)))
+cat(sprintf("平均值: %.2f\\n", mean(data)))
+cat(sprintf("變異係數(CV): %.2f%%\\n", cv))
+cat("CV 越小表示資料越集中、穩定\\n")`,
+        },
+      },
+    ],
+  },
 ];
 
 export default chapters;

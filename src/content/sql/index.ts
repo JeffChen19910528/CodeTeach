@@ -2803,6 +2803,327 @@ WHERE w1.temperature > w2.temperature;`,
       },
     ],
   },
+  {
+    id: "practical-cases",
+    title: { "zh-TW": "實用案例", en: "Practical Cases" },
+    lessons: [
+      {
+        id: "sales-report",
+        title: { "zh-TW": "月度銷售報表", en: "Monthly Sales Report" },
+        content: {
+          "zh-TW": `## 月度銷售報表
+
+結合 \`GROUP BY\`、\`SUM\`、\`COUNT\` 和 \`ORDER BY\`，產生每月銷售摘要：
+- 每月總銷售額
+- 訂單數量
+- 平均訂單金額
+- 與前月比較`,
+          en: `## Monthly Sales Report
+
+Combines \`GROUP BY\`, \`SUM\`, \`COUNT\`, and \`ORDER BY\` to produce a monthly sales summary:
+- Total monthly revenue
+- Number of orders
+- Average order value
+- Comparison with previous month`,
+        },
+        defaultCode: `CREATE TABLE orders (
+    id       INTEGER PRIMARY KEY,
+    month    TEXT,
+    amount   REAL,
+    customer TEXT
+);
+INSERT INTO orders VALUES
+    (1,'2024-01',1200,'Alice'),(2,'2024-01',850,'Bob'),
+    (3,'2024-01',2300,'Carol'),(4,'2024-02',1800,'Alice'),
+    (5,'2024-02',950,'David'),(6,'2024-02',3200,'Carol'),
+    (7,'2024-02',720,'Bob'),(8,'2024-03',2100,'Alice'),
+    (9,'2024-03',1500,'Eve'),(10,'2024-03',4200,'Carol');
+
+SELECT
+    month                                    AS 月份,
+    COUNT(*)                                 AS 訂單數,
+    SUM(amount)                              AS 總銷售額,
+    ROUND(AVG(amount), 2)                    AS 平均訂單額,
+    MAX(amount)                              AS 最大訂單,
+    MIN(amount)                              AS 最小訂單
+FROM orders
+GROUP BY month
+ORDER BY month;`,
+        exercise: {
+          question: {
+            "zh-TW": "查詢每個月銷售額最高的客戶（姓名與金額），每月只顯示一筆。",
+            en: "Find the top customer (name and amount) for each month, showing only one row per month.",
+          },
+          hint: {
+            "zh-TW": "先用子查詢找出每月最大金額，再 JOIN 回原表找對應客戶",
+            en: "First find the max amount per month in a subquery, then JOIN back to find the matching customer",
+          },
+          answer: `SELECT o.month, o.customer, o.amount
+FROM orders o
+JOIN (
+    SELECT month, MAX(amount) AS max_amt
+    FROM orders GROUP BY month
+) m ON o.month = m.month AND o.amount = m.max_amt
+ORDER BY o.month;`,
+        },
+      },
+      {
+        id: "employee-salary",
+        title: { "zh-TW": "員工薪資分析", en: "Employee Salary Analysis" },
+        content: {
+          "zh-TW": `## 員工薪資分析
+
+使用 \`GROUP BY\`、\`HAVING\` 和**視窗函數**分析員工薪資：
+- 部門平均薪資
+- 高於部門平均的員工
+- 薪資百分位排名`,
+          en: `## Employee Salary Analysis
+
+Uses \`GROUP BY\`, \`HAVING\`, and **window functions** to analyze employee salaries:
+- Department average salary
+- Employees above department average
+- Salary percentile ranking`,
+        },
+        defaultCode: `CREATE TABLE employees (
+    id         INTEGER PRIMARY KEY,
+    name       TEXT,
+    department TEXT,
+    salary     INTEGER
+);
+INSERT INTO employees VALUES
+    (1,'Alice','工程部',95000),(2,'Bob','工程部',88000),
+    (3,'Carol','工程部',102000),(4,'David','業務部',72000),
+    (5,'Eve','業務部',68000),(6,'Frank','業務部',85000),
+    (7,'Grace','HR部',62000),(8,'Henry','HR部',58000);
+
+-- 各部門薪資統計
+SELECT
+    department                       AS 部門,
+    COUNT(*)                         AS 人數,
+    ROUND(AVG(salary))               AS 平均薪資,
+    MAX(salary)                      AS 最高薪資,
+    MIN(salary)                      AS 最低薪資,
+    MAX(salary) - MIN(salary)        AS 薪資範圍
+FROM employees
+GROUP BY department
+ORDER BY 平均薪資 DESC;`,
+        exercise: {
+          question: {
+            "zh-TW": "找出薪資高於其所屬部門平均薪資的員工（顯示姓名、部門、薪資、部門平均）。",
+            en: "Find employees earning above their department average (show name, department, salary, dept average).",
+          },
+          hint: {
+            "zh-TW": "用子查詢計算部門平均，再 JOIN 回原表比較",
+            en: "Use a subquery to compute the department average, then JOIN back to compare",
+          },
+          answer: `SELECT e.name, e.department, e.salary,
+       ROUND(d.avg_sal) AS 部門平均
+FROM employees e
+JOIN (SELECT department, AVG(salary) AS avg_sal
+      FROM employees GROUP BY department) d
+  ON e.department = d.department
+WHERE e.salary > d.avg_sal
+ORDER BY e.department, e.salary DESC;`,
+        },
+      },
+      {
+        id: "inventory-alert",
+        title: { "zh-TW": "庫存預警系統", en: "Inventory Alert System" },
+        content: {
+          "zh-TW": `## 庫存預警系統
+
+使用 \`CASE WHEN\` 和條件篩選建立庫存狀態報告：
+- 庫存狀態分類（充足/警戒/缺貨）
+- 需補貨的商品清單
+- 庫存總值計算`,
+          en: `## Inventory Alert System
+
+Uses \`CASE WHEN\` and conditional filtering to build an inventory status report:
+- Classify stock status (OK / Warning / Out)
+- List items needing restock
+- Calculate total inventory value`,
+        },
+        defaultCode: `CREATE TABLE products (
+    id          INTEGER PRIMARY KEY,
+    name        TEXT,
+    stock       INTEGER,
+    min_stock   INTEGER,
+    unit_price  REAL
+);
+INSERT INTO products VALUES
+    (1,'筆記型電腦',15,10,38000),
+    (2,'無線滑鼠',3,20,1200),
+    (3,'機械鍵盤',0,15,2500),
+    (4,'顯示器',8,5,12000),
+    (5,'耳機',25,10,3500),
+    (6,'USB集線器',2,10,800);
+
+SELECT
+    name                                              AS 商品名稱,
+    stock                                             AS 現貨,
+    min_stock                                         AS 安全庫存,
+    CASE
+        WHEN stock = 0           THEN '⛔ 缺貨'
+        WHEN stock < min_stock   THEN '⚠️  警戒'
+        ELSE                          '✅ 充足'
+    END                                               AS 庫存狀態,
+    ROUND(stock * unit_price)                         AS 庫存總值
+FROM products
+ORDER BY stock ASC;`,
+        exercise: {
+          question: {
+            "zh-TW": "查詢需要補貨的商品（庫存低於安全庫存），並計算每項商品「補到 2 倍安全庫存」需要購買的數量。",
+            en: "Find products needing restock (below min_stock) and calculate how many to buy to reach 2× the minimum stock.",
+          },
+          hint: {
+            "zh-TW": "需補充量 = min_stock * 2 - stock，用 WHERE stock < min_stock 篩選",
+            en: "Quantity to buy = min_stock * 2 - stock; use WHERE stock < min_stock to filter",
+          },
+          answer: `SELECT name, stock, min_stock,
+       min_stock * 2 - stock AS 建議採購量
+FROM products
+WHERE stock < min_stock
+ORDER BY stock ASC;`,
+        },
+      },
+      {
+        id: "top-customers",
+        title: { "zh-TW": "客戶消費排行", en: "Top Customer Ranking" },
+        content: {
+          "zh-TW": `## 客戶消費排行
+
+結合 \`GROUP BY\`、\`JOIN\` 和**視窗函數**分析客戶消費行為：
+- 消費總額排行
+- 消費次數統計
+- 客戶等級分類`,
+          en: `## Top Customer Ranking
+
+Combines \`GROUP BY\`, \`JOIN\`, and **window functions** to analyze customer spending:
+- Total spending ranking
+- Order count
+- Customer tier classification`,
+        },
+        defaultCode: `CREATE TABLE customers (
+    id   INTEGER PRIMARY KEY,
+    name TEXT,
+    city TEXT
+);
+CREATE TABLE purchases (
+    id          INTEGER PRIMARY KEY,
+    customer_id INTEGER,
+    amount      REAL,
+    date        TEXT
+);
+INSERT INTO customers VALUES
+    (1,'Alice','台北'),(2,'Bob','台中'),
+    (3,'Carol','高雄'),(4,'David','台北'),(5,'Eve','台中');
+INSERT INTO purchases VALUES
+    (1,1,1200,'2024-01-10'),(2,1,3500,'2024-01-20'),
+    (3,2,800,'2024-01-15'),(4,3,5200,'2024-01-08'),
+    (5,3,2100,'2024-02-01'),(6,4,950,'2024-02-05'),
+    (7,1,2800,'2024-02-12'),(8,5,4100,'2024-02-18'),
+    (9,2,1600,'2024-02-20'),(10,3,3300,'2024-03-01');
+
+SELECT
+    c.name                                   AS 客戶,
+    c.city                                   AS 城市,
+    COUNT(p.id)                              AS 消費次數,
+    SUM(p.amount)                            AS 消費總額,
+    ROUND(AVG(p.amount))                     AS 平均消費,
+    CASE
+        WHEN SUM(p.amount) >= 7000 THEN 'VIP'
+        WHEN SUM(p.amount) >= 3000 THEN '金卡'
+        ELSE                            '一般'
+    END                                      AS 等級
+FROM customers c
+JOIN purchases p ON c.id = p.customer_id
+GROUP BY c.id, c.name, c.city
+ORDER BY 消費總額 DESC;`,
+        exercise: {
+          question: {
+            "zh-TW": "找出「只消費過一次」的客戶名單，以及每個城市的客戶消費總額。",
+            en: "Find customers who made only one purchase, and calculate total spending by city.",
+          },
+          hint: {
+            "zh-TW": "用 HAVING COUNT(p.id) = 1 篩選一次客，城市統計需 GROUP BY c.city",
+            en: "Use HAVING COUNT(p.id) = 1 for one-time buyers; for city stats use GROUP BY c.city",
+          },
+          answer: `-- 一次客
+SELECT c.name FROM customers c
+JOIN purchases p ON c.id = p.customer_id
+GROUP BY c.id HAVING COUNT(p.id) = 1;
+
+-- 城市統計
+SELECT c.city, SUM(p.amount) AS 城市總消費
+FROM customers c JOIN purchases p ON c.id = p.customer_id
+GROUP BY c.city ORDER BY 城市總消費 DESC;`,
+        },
+      },
+      {
+        id: "course-enrollment",
+        title: { "zh-TW": "課程選修統計", en: "Course Enrollment Statistics" },
+        content: {
+          "zh-TW": `## 課程選修統計
+
+多表 JOIN 的實際應用：統計課程選修狀況、成績分布、教師開課數。
+
+結合 \`LEFT JOIN\`、\`GROUP BY\` 和子查詢。`,
+          en: `## Course Enrollment Statistics
+
+A real-world multi-table JOIN: analyze enrollment, grade distribution, and teacher course counts.
+
+Combines \`LEFT JOIN\`, \`GROUP BY\`, and subqueries.`,
+        },
+        defaultCode: `CREATE TABLE teachers  (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE courses   (id INT PRIMARY KEY, name TEXT, teacher_id INT, capacity INT);
+CREATE TABLE students  (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE enrollments (student_id INT, course_id INT, grade INT);
+
+INSERT INTO teachers  VALUES (1,'王老師'),(2,'李老師'),(3,'張老師');
+INSERT INTO courses   VALUES
+    (1,'資料結構',1,30),(2,'演算法',1,25),(3,'資料庫',2,35),(4,'網頁設計',3,40);
+INSERT INTO students  VALUES
+    (1,'Alice'),(2,'Bob'),(3,'Carol'),(4,'David'),(5,'Eve');
+INSERT INTO enrollments VALUES
+    (1,1,88),(1,2,92),(1,3,75),(2,1,72),(2,3,85),
+    (3,2,90),(3,4,68),(4,1,55),(4,3,78),(5,2,82),(5,4,91);
+
+-- 課程統計
+SELECT
+    c.name                                   AS 課程,
+    t.name                                   AS 授課教師,
+    COUNT(e.student_id)                      AS 選修人數,
+    c.capacity                               AS 容量上限,
+    ROUND(AVG(e.grade), 1)                   AS 平均成績,
+    MAX(e.grade)                             AS 最高分,
+    MIN(e.grade)                             AS 最低分
+FROM courses c
+JOIN teachers t ON c.teacher_id = t.id
+LEFT JOIN enrollments e ON c.id = e.course_id
+GROUP BY c.id, c.name, t.name, c.capacity
+ORDER BY 選修人數 DESC;`,
+        exercise: {
+          question: {
+            "zh-TW": "查詢每位學生的選修課程數、平均成績，以及選修課程名稱列表（用 GROUP_CONCAT 合併）。",
+            en: "Query each student's course count, average grade, and a comma-separated list of course names using GROUP_CONCAT.",
+          },
+          hint: {
+            "zh-TW": "JOIN students, enrollments, courses，再 GROUP BY students.id，用 GROUP_CONCAT(c.name) 合併課程名稱",
+            en: "JOIN students, enrollments, courses, GROUP BY students.id, use GROUP_CONCAT(c.name) for course names",
+          },
+          answer: `SELECT s.name AS 學生,
+       COUNT(e.course_id)          AS 選課數,
+       ROUND(AVG(e.grade), 1)      AS 平均成績,
+       GROUP_CONCAT(c.name, ', ')  AS 選修課程
+FROM students s
+JOIN enrollments e ON s.id = e.student_id
+JOIN courses c     ON e.course_id = c.id
+GROUP BY s.id, s.name
+ORDER BY 平均成績 DESC;`,
+        },
+      },
+    ],
+  },
 ];
 
 export default chapters;

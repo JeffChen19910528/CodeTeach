@@ -2196,6 +2196,367 @@ class Main{public static void main(String[] a){
       },
     ],
   },
+  {
+    id: "practical-cases",
+    title: { "zh-TW": "實用案例", en: "Practical Cases" },
+    lessons: [
+      {
+        id: "bmi-calculator",
+        title: { "zh-TW": "BMI 計算器", en: "BMI Calculator" },
+        content: {
+          "zh-TW": `## BMI 計算器
+
+BMI = 體重(kg) / 身高(m)²
+
+結合 Java 的**方法**、**條件判斷**和**格式化輸出**，實作一個多人 BMI 批次計算工具。`,
+          en: `## BMI Calculator
+
+BMI = weight(kg) / height(m)²
+
+A practical case using Java **methods**, **conditionals**, and **formatted output** to batch-calculate BMI for multiple people.`,
+        },
+        defaultCode: `class Main {
+    static double calcBMI(double weightKg, double heightCm) {
+        double h = heightCm / 100;
+        return Math.round(weightKg / (h * h) * 10.0) / 10.0;
+    }
+
+    static String classifyBMI(double bmi) {
+        if (bmi < 18.5) return "過輕";
+        if (bmi < 25)   return "正常";
+        if (bmi < 30)   return "過重";
+        return "肥胖";
+    }
+
+    public static void main(String[] args) {
+        String[][] people = {
+            {"Alice", "50", "165"},
+            {"Bob",   "85", "175"},
+            {"Carol", "70", "160"},
+            {"David", "60", "180"},
+        };
+
+        System.out.printf("%-8s %6s %6s %6s %s%n", "姓名","體重","身高","BMI","分類");
+        System.out.println("-------------------------------------------");
+        for (String[] p : people) {
+            double bmi = calcBMI(Double.parseDouble(p[1]), Double.parseDouble(p[2]));
+            System.out.printf("%-8s %4skg %4scm %6.1f %s%n",
+                p[0], p[1], p[2], bmi, classifyBMI(bmi));
+        }
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增靜態方法 bmiAdvice(double bmi)，根據分類回傳健康建議字串。",
+            en: "Add a static method bmiAdvice(double bmi) that returns a health advice string based on the BMI category.",
+          },
+          hint: {
+            "zh-TW": "用 if/else if 判斷 bmi 範圍，回傳不同的 String",
+            en: "Use if/else if to check the bmi range and return different String values",
+          },
+          answer: `static String bmiAdvice(double bmi) {
+    if (bmi < 18.5) return "建議增加營養攝取";
+    if (bmi < 25)   return "繼續保持健康生活";
+    if (bmi < 30)   return "建議適量運動";
+    return "建議諮詢醫師";
+}`,
+        },
+      },
+      {
+        id: "bank-account",
+        title: { "zh-TW": "銀行帳戶", en: "Bank Account" },
+        content: {
+          "zh-TW": `## 銀行帳戶
+
+使用 Java **類別**實作一個帶交易紀錄的銀行帳戶：
+- 存款、提款
+- 查詢餘額
+- 列印交易明細`,
+          en: `## Bank Account
+
+Uses a Java **class** to implement a bank account with transaction history:
+- Deposit and withdraw
+- Check balance
+- Print transaction history`,
+        },
+        defaultCode: `import java.util.ArrayList;
+
+class BankAccount {
+    private String owner;
+    private double balance;
+    private ArrayList<String> history = new ArrayList<>();
+
+    BankAccount(String owner, double initialBalance) {
+        this.owner = owner;
+        this.balance = initialBalance;
+        history.add(String.format("開戶，初始餘額 NT$%.0f", initialBalance));
+    }
+
+    void deposit(double amount) {
+        balance += amount;
+        history.add(String.format("存款 NT$%.0f，餘額 NT$%.0f", amount, balance));
+    }
+
+    void withdraw(double amount) {
+        if (amount > balance) {
+            System.out.println("餘額不足！");
+            return;
+        }
+        balance -= amount;
+        history.add(String.format("提款 NT$%.0f，餘額 NT$%.0f", amount, balance));
+    }
+
+    void printStatement() {
+        System.out.printf("%n=== %s 的帳戶明細 ===%n", owner);
+        for (int i = 0; i < history.size(); i++)
+            System.out.printf("  %d. %s%n", i+1, history.get(i));
+        System.out.printf("  目前餘額: NT$%.0f%n", balance);
+    }
+}
+
+class Main {
+    public static void main(String[] args) {
+        BankAccount acc = new BankAccount("Alice", 10000);
+        acc.deposit(5000);
+        acc.withdraw(3000);
+        acc.withdraw(20000);
+        acc.deposit(1500);
+        acc.printStatement();
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增 transfer(BankAccount target, double amount) 方法，將金額從此帳戶轉入目標帳戶，並同時更新兩者的歷史紀錄。",
+            en: "Add a transfer(BankAccount target, double amount) method that transfers money between accounts and updates both transaction histories.",
+          },
+          hint: {
+            "zh-TW": "先呼叫 this.withdraw(amount)，再呼叫 target.deposit(amount)，也要在兩邊的 history 新增轉帳記錄",
+            en: "Call this.withdraw(amount) then target.deposit(amount), and add transfer entries to both histories",
+          },
+          answer: `void transfer(BankAccount target, double amount) {
+    if (amount > balance) { System.out.println("餘額不足"); return; }
+    balance -= amount;
+    target.balance += amount;
+    String note = String.format("轉帳 NT$%.0f", amount);
+    history.add(note + " → " + target.owner + "，餘額 NT$" + (int)balance);
+    target.history.add(note + " ← " + this.owner + "，餘額 NT$" + (int)target.balance);
+}`,
+        },
+      },
+      {
+        id: "grade-statistics",
+        title: { "zh-TW": "成績統計", en: "Grade Statistics" },
+        content: {
+          "zh-TW": `## 成績統計
+
+使用 Java **陣列**和迴圈分析班級成績：
+- 計算平均、最高、最低分
+- 統計各等第人數
+- 列出不及格名單`,
+          en: `## Grade Statistics
+
+Uses Java **arrays** and loops to analyze class grades:
+- Calculate average, max, min
+- Count students per grade level
+- List failing students`,
+        },
+        defaultCode: `class Main {
+    public static void main(String[] args) {
+        String[] names  = {"Alice","Bob","Carol","David","Eve","Frank","Grace"};
+        int[]    scores = {92, 78, 55, 85, 63, 91, 47};
+
+        int sum = 0, max = scores[0], min = scores[0];
+        for (int s : scores) {
+            sum += s;
+            if (s > max) max = s;
+            if (s < min) min = s;
+        }
+        System.out.printf("平均: %.1f  最高: %d  最低: %d%n",
+            (double)sum/scores.length, max, min);
+
+        // 等第統計
+        int[] counts = new int[5]; // A B C D F
+        for (int s : scores) {
+            if (s >= 90)      counts[0]++;
+            else if (s >= 80) counts[1]++;
+            else if (s >= 70) counts[2]++;
+            else if (s >= 60) counts[3]++;
+            else              counts[4]++;
+        }
+        String[] labels = {"A(90+)","B(80-89)","C(70-79)","D(60-69)","F(<60)"};
+        System.out.println("\\n等第分布:");
+        for (int i = 0; i < labels.length; i++)
+            System.out.printf("  %s: %d 人%n", labels[i], counts[i]);
+
+        // 不及格名單
+        System.out.print("\\n不及格: ");
+        for (int i = 0; i < scores.length; i++)
+            if (scores[i] < 60) System.out.print(names[i] + " ");
+        System.out.println();
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增功能：找出並印出所有高於平均分的學生姓名。",
+            en: "Add a feature: find and print all students who scored above the average.",
+          },
+          hint: {
+            "zh-TW": "先計算平均值 avg = sum / scores.length，再用 for 迴圈找出 scores[i] > avg 的學生",
+            en: "Calculate avg = sum / scores.length first, then loop to find students where scores[i] > avg",
+          },
+          answer: `double avg = (double)sum / scores.length;
+System.out.print("高於平均分: ");
+for (int i = 0; i < scores.length; i++)
+    if (scores[i] > avg) System.out.print(names[i] + " ");
+System.out.println();`,
+        },
+      },
+      {
+        id: "prime-generator",
+        title: { "zh-TW": "質數生成器", en: "Prime Number Generator" },
+        content: {
+          "zh-TW": `## 質數生成器
+
+使用**埃拉托斯特尼篩法（Sieve of Eratosthenes）**快速求出 N 以內所有質數：
+
+1. 建立布林陣列，初始全為 true
+2. 從 2 開始，將每個質數的倍數標記為 false
+3. 剩餘為 true 的索引即為質數
+
+時間複雜度：**O(n log log n)**`,
+          en: `## Prime Number Generator
+
+Uses the **Sieve of Eratosthenes** to quickly find all primes up to N:
+
+1. Create a boolean array initialized to true
+2. Starting from 2, mark all multiples as false
+3. Indices still true are prime
+
+Time complexity: **O(n log log n)**`,
+        },
+        defaultCode: `import java.util.ArrayList;
+
+class Main {
+    static ArrayList<Integer> sieve(int n) {
+        boolean[] isPrime = new boolean[n + 1];
+        java.util.Arrays.fill(isPrime, true);
+        isPrime[0] = isPrime[1] = false;
+
+        for (int i = 2; i * i <= n; i++) {
+            if (isPrime[i]) {
+                for (int j = i * i; j <= n; j += i)
+                    isPrime[j] = false;
+            }
+        }
+
+        ArrayList<Integer> primes = new ArrayList<>();
+        for (int i = 2; i <= n; i++)
+            if (isPrime[i]) primes.add(i);
+        return primes;
+    }
+
+    public static void main(String[] args) {
+        int limit = 100;
+        ArrayList<Integer> primes = sieve(limit);
+        System.out.printf("%d 以內共有 %d 個質數:%n", limit, primes.size());
+        System.out.println(primes);
+
+        System.out.printf("%n前 10 個質數: %s%n", primes.subList(0, 10));
+        System.out.printf("最大質數: %d%n", primes.get(primes.size() - 1));
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增靜態方法 isPrime(int n)，使用試除法判斷單一數字是否為質數（不使用篩法）。",
+            en: "Add a static method isPrime(int n) that uses trial division to check if a single number is prime.",
+          },
+          hint: {
+            "zh-TW": "從 2 到 sqrt(n) 試除，若都無法整除則為質數",
+            en: "Try dividing from 2 to sqrt(n); if none divides evenly, it is prime",
+          },
+          answer: `static boolean isPrime(int n) {
+    if (n < 2) return false;
+    for (int i = 2; i * i <= n; i++)
+        if (n % i == 0) return false;
+    return true;
+}
+System.out.println(isPrime(17));  // true
+System.out.println(isPrime(18));  // false`,
+        },
+      },
+      {
+        id: "string-utilities",
+        title: { "zh-TW": "字串工具", en: "String Utilities" },
+        content: {
+          "zh-TW": `## 字串工具
+
+實作幾個常用的字串處理函式：
+- 反轉字串
+- 判斷回文（Palindrome）
+- 計算單字數
+- 首字母大寫`,
+          en: `## String Utilities
+
+Implement commonly used string utility functions:
+- Reverse a string
+- Check palindrome
+- Count words
+- Capitalize first letters`,
+        },
+        defaultCode: `class StringUtils {
+    static String reverse(String s) {
+        return new StringBuilder(s).reverse().toString();
+    }
+
+    static boolean isPalindrome(String s) {
+        String clean = s.toLowerCase().replaceAll("[^a-z0-9]", "");
+        return clean.equals(reverse(clean));
+    }
+
+    static int wordCount(String s) {
+        return s.trim().isEmpty() ? 0 : s.trim().split("\\\\s+").length;
+    }
+
+    static String titleCase(String s) {
+        StringBuilder sb = new StringBuilder();
+        for (String word : s.split(" ")) {
+            if (!word.isEmpty())
+                sb.append(Character.toUpperCase(word.charAt(0)))
+                  .append(word.substring(1).toLowerCase()).append(" ");
+        }
+        return sb.toString().trim();
+    }
+}
+
+class Main {
+    public static void main(String[] args) {
+        System.out.println(StringUtils.reverse("Hello"));          // olleH
+        System.out.println(StringUtils.isPalindrome("racecar"));   // true
+        System.out.println(StringUtils.isPalindrome("A man a plan a canal Panama")); // true
+        System.out.println(StringUtils.wordCount("Hello World")); // 2
+        System.out.println(StringUtils.titleCase("hello world")); // Hello World
+    }
+}`,
+        exercise: {
+          question: {
+            "zh-TW": "新增靜態方法 countVowels(String s)，計算字串中母音字母（a, e, i, o, u）的數量（大小寫不分）。",
+            en: "Add a static method countVowels(String s) that counts the number of vowels (a, e, i, o, u, case-insensitive) in the string.",
+          },
+          hint: {
+            "zh-TW": "將字串轉小寫，用 for 迴圈逐字元判斷是否在 \"aeiou\" 中",
+            en: "Convert to lowercase, loop through each character, and check if it is in \"aeiou\"",
+          },
+          answer: `static int countVowels(String s) {
+    int count = 0;
+    for (char c : s.toLowerCase().toCharArray())
+        if ("aeiou".indexOf(c) >= 0) count++;
+    return count;
+}
+System.out.println(StringUtils.countVowels("Hello World")); // 3`,
+        },
+      },
+    ],
+  },
 ];
 
 export default chapters;
