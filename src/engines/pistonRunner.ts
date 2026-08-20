@@ -1,4 +1,5 @@
 import type { LanguageId, RunResult } from "./types";
+import { LANGUAGE_MAP } from "../languages";
 
 const WANDBOX_API = "https://wandbox.org/api/compile.json";
 
@@ -8,15 +9,6 @@ interface WandboxResponse {
   program_error?: string;
   compiler_error?: string;
 }
-
-const WANDBOX_COMPILER: Partial<Record<LanguageId, string>> = {
-  c:      "gcc-head-c",
-  cpp:    "gcc-head",
-  java:   "openjdk-jdk-22+36",
-  csharp: "mono-6.12.0.199",
-  delphi: "fpc-3.2.2",
-  sql:    "sqlite-3.46.1",
-};
 
 // Java: Wandbox 預設存檔為 prog.java，public class 會與檔名不符
 export function preprocessJava(code: string): string {
@@ -231,17 +223,16 @@ async function callWandbox(compiler: string, code: string): Promise<RunResult> {
 }
 
 export async function runWithPiston(lang: LanguageId, code: string): Promise<RunResult> {
+  const compiler = LANGUAGE_MAP[lang].wandboxCompiler;
+  if (!compiler) return { output: "", error: `Language "${lang}" not supported.` };
+
   if (lang === "visualbasic") {
-    const csCode = transpileVBtoCS(code);
-    return callWandbox("mono-6.12.0.199", csCode);
+    return callWandbox(compiler, transpileVBtoCS(code));
   }
 
   if (lang === "sql") {
-    return callWandbox("sqlite-3.46.1", preprocessSQL(code));
+    return callWandbox(compiler, preprocessSQL(code));
   }
-
-  const compiler = WANDBOX_COMPILER[lang];
-  if (!compiler) return { output: "", error: `Language "${lang}" not supported.` };
 
   const processedCode = lang === "java" ? preprocessJava(code) : code;
   return callWandbox(compiler, processedCode);

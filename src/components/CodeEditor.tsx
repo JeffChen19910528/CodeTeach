@@ -1,19 +1,7 @@
 import Editor from "@monaco-editor/react";
 import type { LanguageId } from "../engines/types";
+import { LANGUAGE_MAP } from "../languages";
 import { useSettings } from "../contexts/SettingsContext";
-
-const MONACO_LANG: Record<LanguageId, string> = {
-  python: "python",
-  c: "c",
-  java: "java",
-  cpp: "cpp",
-  csharp: "csharp",
-  javascript: "javascript",
-  visualbasic: "vb",
-  r: "r",
-  sql: "sql",
-  delphi: "pascal",
-};
 
 interface Props {
   lang: LanguageId;
@@ -27,7 +15,7 @@ export default function CodeEditor({ lang, value, onChange }: Props) {
   return (
     <Editor
       height="100%"
-      language={MONACO_LANG[lang]}
+      language={LANGUAGE_MAP[lang].monacoLang}
       value={value}
       theme="vs-dark"
       onChange={(v) => onChange(v ?? "")}

@@ -1,27 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { LanguageId } from "../engines/types";
-
-interface LangCard {
-  id: LanguageId;
-  rank: number;
-  color: string;
-  icon: string;
-  description: { "zh-TW": string; en: string };
-}
-
-const LANGUAGES: LangCard[] = [
-  { id: "python",      rank: 1,  color: "from-yellow-500 to-yellow-700",  icon: "🐍", description: { "zh-TW": "資料科學・AI・自動化", en: "Data Science · AI · Automation" } },
-  { id: "c",           rank: 2,  color: "from-blue-500 to-blue-700",       icon: "⚙️", description: { "zh-TW": "系統程式・嵌入式", en: "Systems · Embedded" } },
-  { id: "java",        rank: 3,  color: "from-orange-500 to-orange-700",   icon: "☕", description: { "zh-TW": "企業後端・Android", en: "Enterprise · Android" } },
-  { id: "cpp",         rank: 4,  color: "from-indigo-500 to-indigo-700",   icon: "🔧", description: { "zh-TW": "遊戲開發・高效能", en: "Game Dev · High Performance" } },
-  { id: "csharp",      rank: 5,  color: "from-purple-500 to-purple-700",   icon: "🎮", description: { "zh-TW": "Unity・Windows App", en: "Unity · Windows Apps" } },
-  { id: "javascript",  rank: 6,  color: "from-yellow-400 to-yellow-600",   icon: "🌐", description: { "zh-TW": "網頁前後端・全端", en: "Web Frontend & Backend" } },
-  { id: "visualbasic", rank: 7,  color: "from-blue-400 to-blue-600",       icon: "🪟", description: { "zh-TW": "Windows 應用・Office 自動化", en: "Windows Apps · Office VBA" } },
-  { id: "r",           rank: 8,  color: "from-teal-500 to-teal-700",       icon: "📊", description: { "zh-TW": "統計分析・資料視覺化", en: "Statistics · Data Visualization" } },
-  { id: "sql",         rank: 9,  color: "from-green-500 to-green-700",     icon: "🗄️", description: { "zh-TW": "資料庫查詢・數據管理", en: "Database Queries · Data Management" } },
-  { id: "delphi",      rank: 10, color: "from-red-500 to-red-700",         icon: "🏛️", description: { "zh-TW": "桌面應用・快速開發", en: "Desktop Apps · RAD" } },
-];
+import { LANGUAGES } from "../languages";
 
 export default function Home() {
   const { t, i18n } = useTranslation();

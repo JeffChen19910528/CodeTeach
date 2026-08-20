@@ -1,9 +1,8 @@
 import { useTranslation } from "react-i18next";
 import type { RunResult } from "../engines/types";
 import type { LanguageId } from "../engines/types";
+import { LANGUAGE_MAP } from "../languages";
 import { useSettings } from "../contexts/SettingsContext";
-
-const OFFLINE_LANGS: LanguageId[] = ["javascript", "python", "r"];
 
 interface Props {
   result: RunResult | null;
@@ -14,7 +13,7 @@ interface Props {
 export default function OutputPanel({ result, isRunning, lang }: Props) {
   const { t } = useTranslation();
   const { settings } = useSettings();
-  const isOnlineLang = lang && !OFFLINE_LANGS.includes(lang);
+  const isOnlineLang = lang && !LANGUAGE_MAP[lang].offline;
 
   return (
     <div className="h-full flex flex-col bg-gray-950">
