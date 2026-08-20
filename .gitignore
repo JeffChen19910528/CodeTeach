@@ -10,3 +10,4 @@ src-tauri/target/
 .DS_Store
 Thumbs.db
 coverage/
+.claude_recovery/
