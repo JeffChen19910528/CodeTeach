@@ -1,11 +1,17 @@
 import { describe, it, expect } from "vitest";
-import { getChapters } from "../content";
+import { loadChapters } from "../content";
+import type { Chapter } from "../content/types";
 import type { LanguageId } from "../engines/types";
 
 const ALL_LANGS: LanguageId[] = [
   "python", "c", "java", "cpp", "csharp",
   "javascript", "visualbasic", "r", "sql", "delphi",
 ];
+
+const loaded = new Map<LanguageId, Chapter[]>(
+  await Promise.all(ALL_LANGS.map(async (l) => [l, await loadChapters(l)] as const)),
+);
+const getChapters = (lang: LanguageId) => loaded.get(lang)!;
 
 describe("教學內容完整性", () => {
   ALL_LANGS.forEach((lang) => {
@@ -53,10 +59,9 @@ describe("教學內容完整性", () => {
     });
   });
 
-  it("未知語言回傳空陣列而不拋出例外", () => {
-    // @ts-expect-error 測試邊界情況
-    expect(() => getChapters("unknown_lang")).not.toThrow();
-    // @ts-expect-error
-    expect(getChapters("unknown_lang")).toEqual([]);
+  it("未知語言回傳空陣列而不拋出例外", async () => {
+    for (const bad of ["unknown_lang", "constructor", "__proto__"]) {
+      await expect(loadChapters(bad as LanguageId)).resolves.toEqual([]);
+    }
   });
 });

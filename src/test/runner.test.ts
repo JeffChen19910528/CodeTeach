@@ -1,4 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+
+// 測試環境沒有真正的 Web Worker：以同一行程內的假 Worker 執行 sandbox 邏輯
+vi.mock("../engines/workerFactory", async () => {
+  const { FakeJsWorker } = await import("./fakeWorker");
+  return { createJsWorker: () => new FakeJsWorker(), createPythonWorker: () => new FakeJsWorker() };
+});
 
 // Mock Wandbox/Piston API（避免單元測試發出真實網路請求）
 vi.mock("../engines/pistonRunner", () => ({

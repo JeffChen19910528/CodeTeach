@@ -1,0 +1,13 @@
+{
+  "default-src": "'self'",
+  "script-src": "'self' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://webr.r-wasm.org",
+  "worker-src": "'self' blob:",
+  "style-src": "'self' 'unsafe-inline'",
+  "font-src": "'self' data:",
+  "img-src": "'self' data:",
+  "connect-src": "'self' ipc: http://ipc.localhost https://wandbox.org https://raw.githubusercontent.com https://cdn.jsdelivr.net https://webr.r-wasm.org https://repo.r-wasm.org",
+  "object-src": "'none'",
+  "base-uri": "'self'",
+  "form-action": "'self'",
+  "frame-ancestors": "'none'"
+}

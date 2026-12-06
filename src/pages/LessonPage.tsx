@@ -1,41 +1,50 @@
-import { useParams, useNavigate } from "react-router-dom";
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useParams, useNavigate, Navigate } from "react-router-dom";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import Sidebar from "../components/Sidebar";
 import LessonContent from "../components/LessonContent";
 import CodeEditor from "../components/CodeEditor";
 import OutputPanel from "../components/OutputPanel";
 import ExercisePanel from "../components/ExercisePanel";
-import { getChapters } from "../content";
-import { runCode } from "../engines/runner";
-import type { LanguageId, RunResult } from "../engines/types";
+import { useChapters } from "../hooks/useChapters";
+import { useCodeRunner } from "../hooks/useCodeRunner";
+import { isLanguageId } from "../languages";
+import type { LanguageId } from "../engines/types";
 
 export default function LessonPage() {
-  const { lang, chapterId, lessonId } = useParams<{
-    lang: string;
-    chapterId?: string;
-    lessonId?: string;
-  }>();
+  const { lang } = useParams<{ lang: string }>();
+  if (!isLanguageId(lang)) return <Navigate to="/" replace />;
+  return <LanguageLessons key={lang} lang={lang} />;
+}
+
+function LanguageLessons({ lang }: { lang: LanguageId }) {
+  const { chapterId, lessonId } = useParams<{ chapterId?: string; lessonId?: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  const chapters = getChapters(lang as LanguageId);
-  const allLessons = chapters.flatMap((ch) =>
-    ch.lessons.map((l) => ({ chapterId: ch.id, lesson: l }))
-  );
+  const chapters = useChapters(lang);
 
-  const currentIndex = allLessons.findIndex(
-    (item) => item.chapterId === chapterId && item.lesson.id === lessonId
-  );
+  // 只在章節改變時建立一次扁平清單與索引，查找目前課程為 O(1)
+  const { allLessons, indexByKey } = useMemo(() => {
+    const allLessons = (chapters ?? []).flatMap((ch) =>
+      ch.lessons.map((lesson) => ({ chapterId: ch.id, lesson }))
+    );
+    const indexByKey = new Map(
+      allLessons.map((item, i) => [`${item.chapterId}/${item.lesson.id}`, i])
+    );
+    return { allLessons, indexByKey };
+  }, [chapters]);
 
-  const currentItem =
-    currentIndex >= 0
-      ? allLessons[currentIndex]
-      : allLessons[0];
+  const currentIndex = indexByKey.get(`${chapterId}/${lessonId}`) ?? -1;
+  const currentItem = allLessons[currentIndex] ?? allLessons[0];
+  const lessonKey = currentItem ? `${currentItem.chapterId}/${currentItem.lesson.id}` : "";
 
-  const [code, setCode] = useState(currentItem?.lesson.defaultCode ?? "");
-  const [result, setResult] = useState<RunResult | null>(null);
-  const [isRunning, setIsRunning] = useState(false);
+  // 草稿以課程為鍵：切換課程時自然回到該課的預設程式碼
+  const [draft, setDraft] = useState<{ key: string; code: string } | null>(null);
+  const code = draft?.key === lessonKey ? draft.code : currentItem?.lesson.defaultCode ?? "";
+  const setCode = (value: string) => setDraft({ key: lessonKey, code: value });
+
+  const { result, isRunning, run } = useCodeRunner(lessonKey);
   const [outputHeight, setOutputHeight] = useState(160);
   const dragRef = useRef<{ startY: number; startHeight: number } | null>(null);
 
@@ -64,36 +73,18 @@ export default function LessonPage() {
   }
 
   useEffect(() => {
-    if (!chapterId || !lessonId) {
-      const first = allLessons[0];
-      if (first) navigate(`/learn/${lang}/${first.chapterId}/${first.lesson.id}`, { replace: true });
+    if ((!chapterId || !lessonId) && lessonKey) {
+      navigate(`/learn/${lang}/${lessonKey}`, { replace: true });
     }
-  }, [lang, chapterId, lessonId]);
-
-  useEffect(() => {
-    if (currentItem) {
-      setCode(currentItem.lesson.defaultCode);
-      setResult(null);
-    }
-  }, [chapterId, lessonId]);
-
-  const handleRun = useCallback(async () => {
-    if (!currentItem) return;
-    setIsRunning(true);
-    setResult(null);
-    try {
-      const res = await runCode(lang as LanguageId, code);
-      setResult(res);
-    } catch (e) {
-      setResult({ output: "", error: String(e) });
-    } finally {
-      setIsRunning(false);
-    }
-  }, [lang, code, currentItem]);
+  }, [lang, chapterId, lessonId, lessonKey, navigate]);
 
   function navigate_lesson(direction: -1 | 1) {
     const target = allLessons[currentIndex + direction];
     if (target) navigate(`/learn/${lang}/${target.chapterId}/${target.lesson.id}`);
+  }
+
+  if (!chapters) {
+    return <div className="flex justify-center text-gray-500 pt-20">載入中… / Loading…</div>;
   }
 
   if (!currentItem) {
@@ -115,7 +106,7 @@ export default function LessonPage() {
         <div className="w-80 shrink-0 flex flex-col border-r border-gray-800 overflow-hidden">
           <LessonContent lesson={lesson} />
           {lesson.exercise && (
-            <ExercisePanel exercise={lesson.exercise} userCode={code} />
+            <ExercisePanel key={lessonKey} exercise={lesson.exercise} userCode={code} />
           )}
           <div className="flex justify-between px-4 py-3 border-t border-gray-800">
             <button
@@ -149,7 +140,7 @@ export default function LessonPage() {
                 {t("lesson.reset")}
               </button>
               <button
-                onClick={handleRun}
+                onClick={() => run(lang, code)}
                 disabled={isRunning}
                 className="text-xs px-4 py-1 bg-green-600 hover:bg-green-500 disabled:opacity-50 text-white rounded font-medium transition-colors"
               >
@@ -159,7 +150,7 @@ export default function LessonPage() {
           </div>
 
           <div className="flex-1 overflow-hidden">
-            <CodeEditor lang={lang as LanguageId} value={code} onChange={setCode} />
+            <CodeEditor lang={lang} value={code} onChange={setCode} />
           </div>
 
           {/* 拖曳調整把手 */}
@@ -170,7 +161,7 @@ export default function LessonPage() {
           />
 
           <div className="shrink-0 border-t border-gray-800" style={{ height: outputHeight }}>
-            <OutputPanel result={result} isRunning={isRunning} lang={lang as LanguageId} />
+            <OutputPanel result={result} isRunning={isRunning} lang={lang} />
           </div>
         </div>
       </div>
