@@ -1,3 +1,4 @@
+import "../monacoSetup";
 import Editor from "@monaco-editor/react";
 import type { LanguageId } from "../engines/types";
 import { LANGUAGE_MAP } from "../languages";
