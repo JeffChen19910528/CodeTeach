@@ -125,7 +125,7 @@ npm install
 # Start dev server (browser mode, no Rust needed)
 npm run dev
 
-# Run all unit tests (6 test files, 161 tests total)
+# Run all unit tests (7 test files, 170 tests total)
 npx vitest run
 
 # Run a single test file
@@ -149,8 +149,9 @@ npm run tauri build
 | `transpiler.test.ts` | `preprocessJava`, `preprocessSQL`, `mapType`, `transpileParams`, `transpileExpr`, `transpileVBtoCS` integration | 50 |
 | `content.test.ts` | All 10 languages lesson structure (chapters, lessons, bilingual titles/content, defaultCode) | 51 |
 | `i18n.test.ts` | localStorage language switching, zh-TW.json / en.json structure validation | 7 |
-| `contentUpdater.test.ts` | `mergeChapters`, `getDynamicChapters` cache logic, `fetchContentUpdates` offline/update behavior | 14 |
-| `settings.test.ts` | Default values, color format, localStorage persistence, output panel height clamping | 18 |
+| `contentUpdater.test.ts` | `mergeChapters`, `getDynamicChapters` cache logic, `fetchContentUpdates` offline/update behavior | 15 |
+| `settings.test.ts` | Default values, color format, localStorage persistence, output panel height clamping | 17 |
+| `security.test.ts` | External content validation, resource limits, worker timeout, performance regressions (ReDoS / merge complexity) | 9 |
 
 ---
 
@@ -165,13 +166,18 @@ code-teaching/
 │   ├── engines/           Execution engines
 │   │   ├── types.ts       Language IDs and return type definitions
 │   │   ├── runner.ts      Main dispatcher (JS/Pyodide/WebR/Wandbox)
+│   │   ├── workerHost.ts  Worker queueing and timeout termination
+│   │   ├── *.worker.ts    Isolated JS / Python execution
+│   │   ├── limits.ts      Code size, output and timeout limits
 │   │   └── pistonRunner.ts  Wandbox API (VB→C# transpiler, SQL preprocessing)
 │   ├── services/
-│   │   └── contentUpdater.ts  Dynamic lesson updates (GitHub fetch + localStorage cache)
+│   │   ├── contentUpdater.ts  Dynamic lesson updates (GitHub fetch + localStorage cache)
+│   │   └── contentSchema.ts   Validation of external content
+│   ├── hooks/             useChapters, useCodeRunner
 │   ├── content/           Built-in static lessons (TypeScript, bilingual)
 │   │   ├── python/, javascript/, c/, cpp/, java/
 │   │   ├── csharp/, visualbasic/, r/, sql/, delphi/
-│   │   └── index.ts       getChapters(lang), merges static and dynamic content
+│   │   └── index.ts       loadChapters(lang), lazy-loads per language and merges dynamic content
 │   ├── contexts/
 │   │   └── SettingsContext.tsx  Global settings (font size, text color, localStorage)
 │   ├── components/
@@ -194,6 +200,15 @@ code-teaching/
 │       ├── contentUpdater.test.ts  mergeChapters, cache, fetchContentUpdates
 │       └── settings.test.ts        Default values, localStorage persistence
 ```
+
+---
+
+## Security and Execution Limits
+
+- JavaScript / Python run in Web Workers with no access to the DOM, localStorage or Tauri IPC
+- Timeouts: JavaScript 5s, Python 10s, R 15s, cloud compile 30s; code limit 64K chars, output limit 100K chars
+- Production builds apply a Content-Security-Policy (`csp.json`; keep `src-tauri/tauri.conf.json` in sync)
+- C / C++ / Java / C# / VB / Delphi / SQL code is sent to the third-party Wandbox service; do not paste secrets
 
 ---
 

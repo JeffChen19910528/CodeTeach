@@ -1,5 +1,8 @@
 import type { LanguageId } from "../engines/types";
 import type { Chapter } from "../content/types";
+import { MAX_CONTENT_CHARS, parseDynamicContent, type DynamicContent } from "./contentSchema";
+
+export type { DynamicContent };
 
 const CACHE_KEY = "codeteach_content_updates";
 const CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours
@@ -12,17 +15,25 @@ interface CacheEntry {
   fetchedAt: number;
 }
 
-export interface DynamicContent {
-  version: string;
-  generatedAt: string;
-  languages: Partial<Record<LanguageId, Chapter[]>>;
+// 快取解析結果：原始字串未變時不重複 JSON.parse 與驗證
+let memo: { raw: string; entry: CacheEntry | null } | null = null;
+
+function parseCache(raw: string): CacheEntry | null {
+  try {
+    const parsed = JSON.parse(raw) as Partial<CacheEntry> | null;
+    const data = parseDynamicContent(parsed?.data);
+    return data && typeof parsed?.fetchedAt === "number" ? { data, fetchedAt: parsed.fetchedAt } : null;
+  } catch {
+    return null;
+  }
 }
 
 function loadCache(): CacheEntry | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
-    return JSON.parse(raw) as CacheEntry;
+    if (memo?.raw !== raw) memo = { raw, entry: parseCache(raw) };
+    return memo.entry;
   } catch {
     return null;
   }
@@ -32,12 +43,22 @@ function isCacheValid(entry: CacheEntry): boolean {
   return Date.now() - entry.fetchedAt < CACHE_TTL;
 }
 
+const listeners = new Set<() => void>();
+
+/** 內容版本更新時通知訂閱者（取代整頁重新載入，避免使用者編輯中的程式碼遺失） */
+export function subscribeContentUpdates(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
 function saveCache(data: DynamicContent): void {
+  const previousVersion = loadCache()?.data.version;
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({ data, fetchedAt: Date.now() }));
   } catch {
-    // localStorage 空間不足，跳過快取
+    return; // localStorage 空間不足，跳過快取
   }
+  if (data.version !== previousVersion) listeners.forEach((notify) => notify());
 }
 
 export function getDynamicChapters(lang: LanguageId): Chapter[] {
@@ -46,23 +67,28 @@ export function getDynamicChapters(lang: LanguageId): Chapter[] {
   return entry.data.languages[lang] ?? [];
 }
 
+/** 以 Map / Set 合併，時間複雜度 O(章節數 + 課程數)；不修改輸入。 */
 export function mergeChapters(staticChapters: Chapter[], dynamicChapters: Chapter[]): Chapter[] {
   if (!dynamicChapters.length) return staticChapters;
 
-  const merged = staticChapters.map(c => ({ ...c, lessons: [...c.lessons] }));
+  const merged = new Map<string, { chapter: Chapter; lessonIds: Set<string> }>();
 
-  for (const dynChapter of dynamicChapters) {
-    const existing = merged.find(c => c.id === dynChapter.id);
-    if (existing) {
-      const existingIds = new Set(existing.lessons.map(l => l.id));
-      const newLessons = dynChapter.lessons.filter(l => !existingIds.has(l.id));
-      existing.lessons.push(...newLessons);
-    } else {
-      merged.push(dynChapter);
+  for (const source of [staticChapters, dynamicChapters]) {
+    for (const incoming of source) {
+      let target = merged.get(incoming.id);
+      if (!target) {
+        target = { chapter: { ...incoming, lessons: [] }, lessonIds: new Set() };
+        merged.set(incoming.id, target);
+      }
+      for (const lesson of incoming.lessons) {
+        if (target.lessonIds.has(lesson.id)) continue;
+        target.lessonIds.add(lesson.id);
+        target.chapter.lessons.push(lesson);
+      }
     }
   }
 
-  return merged;
+  return Array.from(merged.values(), (m) => m.chapter);
 }
 
 async function fetchRemote(): Promise<DynamicContent | null> {
@@ -72,10 +98,17 @@ async function fetchRemote(): Promise<DynamicContent | null> {
       cache: "no-cache",
     });
     if (!res.ok) return null;
-    return await res.json() as DynamicContent;
+    const text = await res.text();
+    if (text.length > MAX_CONTENT_CHARS) return null;
+    return parseDynamicContent(JSON.parse(text));
   } catch {
     return null;
   }
+}
+
+async function refresh(): Promise<void> {
+  const data = await fetchRemote();
+  if (data) saveCache(data);
 }
 
 export async function fetchContentUpdates(): Promise<void> {
@@ -86,20 +119,7 @@ export async function fetchContentUpdates(): Promise<void> {
 
   const entry = loadCache();
 
-  if (!entry || !isCacheValid(entry)) {
-    // 沒有快取或已過期 → 立即抓取
-    const data = await fetchRemote();
-    if (data) saveCache(data);
-    return;
-  }
-
-  // 有效快取存在 → 背景靜默比對版本，版本不同則更新並重新載入
-  void (async () => {
-    const data = await fetchRemote();
-    if (data && data.version !== entry.data.version) {
-      saveCache(data);
-      // 新版本到位，重新載入頁面讓使用者看到新課程
-      window.location.reload();
-    }
-  })();
+  // 沒有快取或已過期 → 等待抓取；有效快取 → 背景更新，不阻塞
+  if (!entry || !isCacheValid(entry)) await refresh();
+  else void refresh();
 }

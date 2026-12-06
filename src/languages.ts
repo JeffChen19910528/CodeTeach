@@ -82,3 +82,8 @@ export const LANGUAGE_MAP: Record<LanguageId, LanguageMeta> = Object.fromEntries
 ) as Record<LanguageId, LanguageMeta>;
 
 export const LANGUAGE_IDS: LanguageId[] = LANGUAGES.map((l) => l.id);
+
+/** 驗證來自網址等外部輸入的語言代碼 */
+export function isLanguageId(value: unknown): value is LanguageId {
+  return (LANGUAGE_IDS as unknown[]).includes(value);
+}

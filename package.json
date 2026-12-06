@@ -14,17 +14,12 @@
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
-    "@tauri-apps/api": "^2",
-    "@tauri-apps/plugin-opener": "^2",
-    "@types/sql.js": "^1.4.11",
     "i18next": "^26.2.0",
-    "pyodide": "^0.29.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-i18next": "^17.0.8",
     "react-markdown": "^10.1.0",
-    "react-router-dom": "^7.15.1",
-    "sql.js": "^1.14.1"
+    "react-router-dom": "^7.15.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.0",
@@ -41,5 +36,8 @@
     "typescript": "~5.8.3",
     "vite": "^7.0.4",
     "vitest": "^4.1.7"
+  },
+  "overrides": {
+    "dompurify": "^3.5.1"
   }
 }

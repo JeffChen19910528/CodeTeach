@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { Chapter } from "../content/types";
@@ -6,7 +7,7 @@ interface Props {
   chapters: Chapter[];
 }
 
-export default function Sidebar({ chapters }: Props) {
+function Sidebar({ chapters }: Props) {
   const { lang, chapterId, lessonId } = useParams();
   const { i18n, t } = useTranslation();
   const locale = i18n.language as "zh-TW" | "en";
@@ -42,3 +43,5 @@ export default function Sidebar({ chapters }: Props) {
     </aside>
   );
 }
+
+export default memo(Sidebar);

@@ -127,7 +127,7 @@ npm install
 # 啟動開發伺服器（瀏覽器模式，不需 Rust）
 npm run dev
 
-# 執行所有單元測試（6 個測試檔，共 161 個測試）
+# 執行所有單元測試（7 個測試檔，共 170 個測試）
 npx vitest run
 
 # 執行單一測試檔
@@ -151,8 +151,9 @@ npm run tauri build
 | `transpiler.test.ts` | `preprocessJava`、`preprocessSQL`、`mapType`、`transpileParams`、`transpileExpr`、`transpileVBtoCS` 整合 | 50 |
 | `content.test.ts` | 10 種語言所有課程結構（章節、課程、中英文標題/內容、defaultCode） | 51 |
 | `i18n.test.ts` | localStorage 語系切換、zh-TW.json / en.json 結構驗證 | 7 |
-| `contentUpdater.test.ts` | `mergeChapters`、`getDynamicChapters` 快取邏輯、`fetchContentUpdates` 離線/更新行為 | 14 |
-| `settings.test.ts` | 預設值、顏色格式、localStorage 存取、輸出視窗高度夾鉗 | 18 |
+| `contentUpdater.test.ts` | `mergeChapters`、`getDynamicChapters` 快取邏輯、`fetchContentUpdates` 離線/更新行為 | 15 |
+| `settings.test.ts` | 預設值、顏色格式、localStorage 存取、輸出視窗高度夾鉗 | 17 |
+| `security.test.ts` | 外部內容驗證、資源上限、Worker 逾時、效能回歸（ReDoS / 合併複雜度） | 9 |
 
 ---
 
@@ -167,13 +168,18 @@ code-teaching/
 │   ├── engines/           執行引擎
 │   │   ├── types.ts       語言 ID 與回傳型別定義
 │   │   ├── runner.ts      主分派器（JS/Pyodide/WebR/Wandbox）
+│   │   ├── workerHost.ts  Worker 排隊、逾時終止
+│   │   ├── *.worker.ts    JS / Python 隔離執行
+│   │   ├── limits.ts      程式碼長度、輸出、逾時上限
 │   │   └── pistonRunner.ts  Wandbox API（含 VB→C# 轉譯器、SQL 前處理）
 │   ├── services/
-│   │   └── contentUpdater.ts  動態課程更新（GitHub fetch + localStorage 快取）
+│   │   ├── contentUpdater.ts  動態課程更新（GitHub fetch + localStorage 快取）
+│   │   └── contentSchema.ts   外部內容結構驗證
+│   ├── hooks/             useChapters、useCodeRunner
 │   ├── content/           內建靜態課程（TypeScript，含中英文）
 │   │   ├── python/、javascript/、c/、cpp/、java/
 │   │   ├── csharp/、visualbasic/、r/、sql/、delphi/
-│   │   └── index.ts       getChapters(lang)，合併靜態與動態內容
+│   │   └── index.ts       loadChapters(lang)，按語言延遲載入並合併動態內容
 │   ├── contexts/
 │   │   └── SettingsContext.tsx  全域設定（字體大小、文字顏色，localStorage 持久化）
 │   ├── components/
@@ -196,6 +202,15 @@ code-teaching/
 │       ├── contentUpdater.test.ts  mergeChapters、快取、fetchContentUpdates
 │       └── settings.test.ts        設定預設值、localStorage 持久化
 ```
+
+---
+
+## 安全性與執行限制
+
+- JavaScript / Python 在 Web Worker 中執行，無法存取 DOM、localStorage 與 Tauri IPC
+- 逾時：JavaScript 5 秒、Python 10 秒、R 15 秒、雲端編譯 30 秒；程式碼上限 64K 字元、輸出上限 100K 字元
+- 正式版套用 Content-Security-Policy（設定於 `csp.json`，`src-tauri/tauri.conf.json` 需同步）
+- C / C++ / Java / C# / VB / Delphi / SQL 的程式碼會送到第三方服務 Wandbox 執行，請勿貼入機密資料
 
 ---
 

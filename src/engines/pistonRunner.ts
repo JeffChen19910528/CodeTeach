@@ -1,5 +1,6 @@
 import type { LanguageId, RunResult } from "./types";
 import { LANGUAGE_MAP } from "../languages";
+import { LIMITS, truncateOutput } from "./limits";
 
 const WANDBOX_API = "https://wandbox.org/api/compile.json";
 
@@ -95,16 +96,17 @@ export function transpileVBtoCS(vb: string): string {
     }
 
     // If ... Then
-    if (/^If\s+.+\s+Then$/i.test(line)) {
-      const cond = line.replace(/^If\s+/i, "").replace(/\s+Then$/i, "");
+    // 注意：避免 \s+.+\s+ 這類重疊量詞（長空白行會造成多項式回溯 / ReDoS）
+    if (/^If\s.*\sThen$/i.test(line)) {
+      const cond = line.slice("If".length, -"Then".length).trim();
       out.push(pad() + `if (${transpileExpr(cond)}) {`);
       indent++;
       continue;
     }
     // Else If
-    if (/^ElseIf\s+.+\s+Then$/i.test(line)) {
+    if (/^ElseIf\s.*\sThen$/i.test(line)) {
       indent = Math.max(0, indent - 1);
-      const cond = line.replace(/^ElseIf\s+/i, "").replace(/\s+Then$/i, "");
+      const cond = line.slice("ElseIf".length, -"Then".length).trim();
       out.push(pad() + `} else if (${transpileExpr(cond)}) {`);
       indent++;
       continue;
@@ -117,16 +119,15 @@ export function transpileVBtoCS(vb: string): string {
     }
 
     // For i = start To end [Step n]
-    if (/^For\s+\w+\s*=\s*.+\s+To\s+/i.test(line)) {
-      const m = line.match(/^For\s+(\w+)\s*=\s*(.+?)\s+To\s+(.+?)(?:\s+Step\s+(.+))?$/i);
-      if (m) {
-        const [, v, start, end, step] = m;
-        const stepNum = step ? transpileExpr(step) : "1";
-        const op = stepNum === "1" ? "++" : ` += ${stepNum}`;
-        out.push(pad() + `for (int ${v} = ${transpileExpr(start)}; ${v} <= ${transpileExpr(end)}; ${v}${op}) {`);
-      } else {
-        out.push(pad() + "for (;;) {");
-      }
+    const forHead = line.match(/^For\s+(\w+)\s*=(.*)$/i);
+    const range = forHead ? splitOnKeyword(forHead[2], /\sTo\s/i) : null;
+    if (forHead && range) {
+      const v = forHead[1];
+      const [start, rest] = range;
+      const [end, step] = splitOnKeyword(rest, /\sStep\s/i) ?? [rest, ""];
+      const stepNum = step ? transpileExpr(step) : "1";
+      const op = stepNum === "1" ? "++" : ` += ${stepNum}`;
+      out.push(pad() + `for (int ${v} = ${transpileExpr(start)}; ${v} <= ${transpileExpr(end)}; ${v}${op}) {`);
       indent++;
       continue;
     }
@@ -158,6 +159,15 @@ export function transpileVBtoCS(vb: string): string {
   return out.join("\n");
 }
 
+/** 以關鍵字（前後需有空白）切成左右兩段；找不到或任一段為空時回傳 null。線性時間。 */
+function splitOnKeyword(text: string, keyword: RegExp): [string, string] | null {
+  const m = keyword.exec(text);
+  if (!m) return null;
+  const left = text.slice(0, m.index).trim();
+  const right = text.slice(m.index + m[0].length).trim();
+  return left && right ? [left, right] : null;
+}
+
 export function mapType(vbType: string): string {
   const map: Record<string, string> = {
     Integer: "int", Long: "long", Double: "double", Single: "float",
@@ -170,7 +180,7 @@ export function mapType(vbType: string): string {
 export function transpileParams(params: string): string {
   if (!params.trim()) return "";
   return params.split(",").map(p => {
-    const m = p.trim().match(/(\w+)\s+As\s+(\w+)/i);
+    const m = p.trim().match(/\b(\w+)\s+As\s+(\w+)/i);
     return m ? `${mapType(m[2])} ${m[1]}` : p.trim();
   }).join(", ");
 }
@@ -201,6 +211,7 @@ async function callWandbox(compiler: string, code: string): Promise<RunResult> {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ compiler, code }),
+      signal: AbortSignal.timeout(LIMITS.networkTimeoutMs),
     });
     if (!res.ok) return { output: "", error: `API error: ${res.status}` };
 
@@ -209,15 +220,21 @@ async function callWandbox(compiler: string, code: string): Promise<RunResult> {
     const output = (data.program_output ?? "").trim();
     const runtimeError = (data.program_error ?? "").trim();
 
-    if (compileError) return { output: "", error: compileError };
-    return { output: output + (runtimeError ? "\n" + runtimeError : ""), error: null };
+    // compiler_error 也包含警告訊息；只有執行失敗且沒有任何輸出時才視為編譯錯誤
+    if (compileError && !output && String(data.status) !== "0") {
+      return { output: "", error: truncateOutput(compileError) };
+    }
+    return { output: truncateOutput(output + (runtimeError ? "\n" + runtimeError : "")), error: null };
   } catch (e) {
     const offline = typeof navigator !== "undefined" && !navigator.onLine;
+    const timedOut = e instanceof Error && e.name === "TimeoutError";
     return {
       output: "",
       error: offline
         ? "No internet connection. Please connect to run this language."
-        : `Network error: ${e instanceof Error ? e.message : String(e)}`,
+        : timedOut
+          ? `Request timed out after ${LIMITS.networkTimeoutMs / 1000}s.`
+          : `Network error: ${e instanceof Error ? e.message : String(e)}`,
     };
   }
 }

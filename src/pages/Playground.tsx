@@ -2,34 +2,19 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import CodeEditor from "../components/CodeEditor";
 import OutputPanel from "../components/OutputPanel";
-import { runCode } from "../engines/runner";
-import type { LanguageId, RunResult } from "../engines/types";
+import { useCodeRunner } from "../hooks/useCodeRunner";
+import type { LanguageId } from "../engines/types";
 import { LANGUAGE_IDS, LANGUAGE_MAP } from "../languages";
 
 export default function Playground() {
   const { t } = useTranslation();
   const [selectedLang, setSelectedLang] = useState<LanguageId>("python");
   const [code, setCode] = useState(LANGUAGE_MAP["python"].defaultCode);
-  const [result, setResult] = useState<RunResult | null>(null);
-  const [isRunning, setIsRunning] = useState(false);
+  const { result, isRunning, run } = useCodeRunner(selectedLang);
 
   function switchLang(lang: LanguageId) {
     setSelectedLang(lang);
     setCode(LANGUAGE_MAP[lang].defaultCode);
-    setResult(null);
-  }
-
-  async function handleRun() {
-    setIsRunning(true);
-    setResult(null);
-    try {
-      const res = await runCode(selectedLang, code);
-      setResult(res);
-    } catch (e) {
-      setResult({ output: "", error: String(e) });
-    } finally {
-      setIsRunning(false);
-    }
   }
 
   return (
@@ -57,7 +42,7 @@ export default function Playground() {
             {t("lesson.reset")}
           </button>
           <button
-            onClick={handleRun}
+            onClick={() => run(selectedLang, code)}
             disabled={isRunning}
             className="text-xs px-4 py-1 bg-green-600 hover:bg-green-500 disabled:opacity-50 text-white rounded font-medium"
           >

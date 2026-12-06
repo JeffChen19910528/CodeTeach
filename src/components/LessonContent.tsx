@@ -1,3 +1,4 @@
+import { memo } from "react";
 import ReactMarkdown from "react-markdown";
 import { useTranslation } from "react-i18next";
 import type { Lesson } from "../content/types";
@@ -6,7 +7,7 @@ interface Props {
   lesson: Lesson;
 }
 
-export default function LessonContent({ lesson }: Props) {
+function LessonContent({ lesson }: Props) {
   const { i18n } = useTranslation();
   const locale = i18n.language as "zh-TW" | "en";
   const content = lesson.content[locale] ?? lesson.content.en;
@@ -24,3 +25,6 @@ export default function LessonContent({ lesson }: Props) {
     </div>
   );
 }
+
+// Markdown 解析成本高：只有課程或語系改變時才重繪
+export default memo(LessonContent);

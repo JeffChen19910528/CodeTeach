@@ -186,7 +186,7 @@ describe("fetchContentUpdates", () => {
     localStorageMock.setItem("codeteach_content_updates", JSON.stringify(entry));
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve(sameVersionData),
+      text: () => Promise.resolve(JSON.stringify(sameVersionData)),
     });
     vi.stubGlobal("fetch", fetchMock);
     await fetchContentUpdates();
